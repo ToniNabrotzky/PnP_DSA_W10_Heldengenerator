@@ -9,9 +9,25 @@
         :root{
             --hintergrundfarbe: rgb(240, 240, 240, 1);
             --hauptfarbe: rgb(100, 100, 200, 1);
+            --hauptfarbe_hover: rgb(80, 80, 160, 1);
             --schriftfarbe: rgb(20, 20, 20, 1);
             --boxenfarbe: rgb(40, 40, 40, 0.1);
             --rahmenfarbe: rgb(100, 100, 100, 0.8);
+            
+            /* Spacing */
+            --spacing-xs: 2px;
+            --spacing-sm: 5px;
+            --spacing-md: 8px;
+            --spacing-lg: 14px;
+            
+            /* Typography */
+            --font-size-sm: 12px;
+            --font-size-base: 14px;
+            --font-size-lg: 16px;
+            
+            /* Border Radius */
+            --radius-sm: 2px;
+            --radius-md: 4px;
         }
 
         * {
@@ -23,17 +39,55 @@
         body {
             font-family: Arial, Helvetica, sans-serif;
             background-color: var(--hintergrundfarbe);
-            padding: 10px;
+            padding: var(--spacing-md);
+            color: var(--schriftfarbe);
         }
 
         header {
             background: linear-gradient(135deg, rgb(125, 200, 200, 0.8) 0%, rgb(75, 125, 125, 0.8) 100%);
-            /* background-color: lightsalmon; */
             color: var(--schriftfarbe);
-            padding: 10px;
+            padding: var(--spacing-md);
             text-align: center;
-            font-size: 28;
+            font-size: var(--font-size-lg);
             font-weight: bold;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-md);
+        }
+
+        #hero_name {
+            width: 250px;
+            max-width: 100%;
+            padding: var(--spacing-sm);
+            font-size: var(--font-size-base);
+            border: 1px solid var(--rahmenfarbe);
+            border-radius: var(--radius-md);
+        }
+
+        #save_hero, #load_hero {
+            margin-left: var(--spacing-md);
+            padding: var(--spacing-sm) var(--spacing-lg);
+            font-size: var(--font-size-base);
+            background-color: var(--hauptfarbe);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #save_hero:hover, #load_hero:hover {
+            background-color: var(--hauptfarbe_hover);
+        }
+
+        #save_hero:focus-visible, #load_hero:focus-visible {
+            outline: 2px solid var(--hauptfarbe);
+            outline-offset: 2px;
         }
 
         /* #Main Grid Layout */
@@ -66,31 +120,31 @@
 
         /* Container-Boxen */
         .attribute-box, .quirk-box, .notebook-box{
-            margin: 2px;
+            margin: var(--spacing-xs);
             border: 1px solid var(--hauptfarbe);
-            padding: 15px;
+            padding: var(--spacing-lg);
             background-color: var(--boxenfarbe);
             overflow-y: auto;
         }
         .skills-box, .advantages-box, .inventory-box{
-            margin: 2px;
+            margin: var(--spacing-xs);
             border: 1px solid var(--hauptfarbe);
-            padding: 15px;
+            padding: var(--spacing-lg);
             background-color: var(--boxenfarbe);
             overflow-y: auto;
         }        
         .spells-box, .liturgy-box{
-            margin: 2px;
+            margin: var(--spacing-xs);
             border: 1px solid var(--hauptfarbe);
-            padding: 15px;
+            padding: var(--spacing-lg);
             background-color: var(--boxenfarbe);
             overflow-y: auto;
         }
 
         .portrait-box{
-            margin: 2px;
+            margin: var(--spacing-xs);
             border: 1px solid var(--hauptfarbe);
-            padding: 10px;
+            padding: var(--spacing-md);
             background-color: var(--boxenfarbe);
             display: flex;
             align-items: center;
@@ -100,21 +154,21 @@
 
         /* Kommentarboxen */
         .comment-box{
-            margin-top: 5px;
+            margin-top: var(--spacing-sm);
             border: 1px solid var(--rahmenfarbe);
             border-left: 4px solid var(--hauptfarbe);
-            padding: 5px;
+            padding: var(--spacing-sm);
             background-color: var(--boxenfarbe);
-            font-size: 12px;
+            font-size: var(--font-size-sm);
             font-weight: bold;
             overflow-y: auto;
         }
 
         /* Box-Titel */
         .box-title{
-            margin-bottom: 5px;
+            margin-bottom: var(--spacing-sm);
             border-bottom: 2px solid var(--hauptfarbe);
-            padding-bottom: 2px;
+            padding-bottom: var(--spacing-xs);
             color: var(--schriftfarbe);
             font-weight: bold;
             overflow-y: auto;
@@ -123,20 +177,20 @@
         /* Container-Inhalte */
         .attribute-primary {
             background-color: #e8f5e9;
-            padding: 8px;
-            margin-bottom: 5px;
-            border-radius: 4px;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+            border-radius: var(--radius-md);
             font-weight: bold;
         }
         .attribute-secondary {
             background-color: #fff3e0;
-            padding: 8px;
-            margin-bottom: 5px;
-            border-radius: 4px;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+            border-radius: var(--radius-md);
         }
 
         .portrait-placeholder {
-            margin: 5px;
+            margin: var(--spacing-sm);
             width: 100%;
             height: 180px;
             background-color: var(--hintergrundfarbe);
@@ -144,7 +198,7 @@
             align-items: center;
             justify-content: center;
             color: var(--rahmenfarbe);
-            font-size: 14px;
+            font-size: var(--font-size-base);
             border: 2px dashed var(--rahmenfarbe);
         }
 
@@ -196,7 +250,10 @@
         <div class="toolbar">
             <input id="hero_name" placeholder="Heldenname" aria-label="Name des Helden">
             <label><input type="checkbox" id="has_spells"> Zauber</label>
-            <label><input type="checkbox" id="has_liturgy"> Liturgien</input>
+            <label><input type="checkbox" id="has_liturgy"> Liturgien</label>
+            <button type="button" id="save_hero">Held speichern</button>
+            <button type="button" id="load_hero">Held laden</button>
+            <input type="file" id="hero-file" accept=".json" style="display:none">
             <span id="status" role="status"></span>
         </div>
     </header>
@@ -266,6 +323,116 @@
          </div>
     </main>
 
+    <script>
+        const heroName = document.getElementById("hero_name");
+        const status = document.getElementById("status");
 
+        function heroFilename(name) {
+            let filename = name
+                .replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")
+                .slice(0, 180)
+                .replace(/[. ]+$/g, "");
+
+            if (!filename) {
+                filename = "Held";
+            }
+            if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(filename)) {
+                filename = "_" + filename;
+            }
+            return filename + ".json";
+        }
+
+        function loadHeroFromPath(path) {
+            fetch(path)
+                .then(response => {
+                    if (!response.ok) throw new Error('Datei nicht gefunden');
+                    return response.json();
+                })
+                .then(hero => {
+                    heroName.value = hero.name;
+                    document.getElementById("has_spells").checked = hero.hasSpells;
+                    document.getElementById("has_liturgy").checked = hero.hasLiturgy;
+                    status.textContent = "Held geladen.";
+                })
+                .catch(error => {
+                    console.error("Fehler beim Laden:", error);
+                    status.textContent = "Laden fehlgeschlagen: " + error.message;
+                });
+        }
+
+        document.getElementById("save_hero").addEventListener("click", async () => {
+            const name = heroName.value.trim();
+            if (!name) {
+                status.textContent = "Bitte einen Heldennamen eingeben.";
+                heroName.focus();
+                return;
+            }
+
+            const hero = {
+                name: name,
+                hasSpells: document.getElementById("has_spells").checked,
+                hasLiturgy: document.getElementById("has_liturgy").checked
+            };
+            const filename = heroFilename(name);
+            const data = new Blob([JSON.stringify(hero, null, 2)], { type: "application/json" });
+            status.textContent = "";
+
+            try {
+                if (typeof window.showSaveFilePicker === "function") {
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: filename,
+                        types: [{
+                            description: "JSON-Datei",
+                            accept: { "application/json": [".json"] }
+                        }]
+                    });
+                    const writable = await handle.createWritable();
+                    await writable.write(data);
+                    await writable.close();
+                    status.textContent = "Held gespeichert.";
+                } else {
+                    const url = URL.createObjectURL(data);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = filename;
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    status.textContent = "Download gestartet. Der Speicherort hängt von den Browsereinstellungen ab.";
+                }
+            } catch (error) {
+                if (error.name === "AbortError") {
+                    status.textContent = "Speichern abgebrochen.";
+                } else {
+                    console.error("Held konnte nicht gespeichert werden:", error);
+                    status.textContent = "Speichern fehlgeschlagen. Bitte erneut versuchen.";
+                }
+            }
+        });
+
+        document.getElementById("load_hero").addEventListener("click", () => {
+            document.getElementById("hero-file").click();
+        });
+
+        document.getElementById("hero-file").addEventListener("change", async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            status.textContent = "";
+            try {
+                const text = await file.text();
+                const hero = JSON.parse(text);
+                if (!hero.name || typeof hero.hasSpells !== "boolean" || typeof hero.hasLiturgy !== "boolean") {
+                    throw new Error("Ungültiges Format");
+                }
+                heroName.value = hero.name;
+                document.getElementById("has_spells").checked = hero.hasSpells;
+                document.getElementById("has_liturgy").checked = hero.hasLiturgy;
+                status.textContent = "Held geladen.";
+            } catch (error) {
+                console.error("Fehler beim Laden:", error);
+                status.textContent = "Laden fehlgeschlagen: " + error.message;
+            }
+        });
+    </script>
 </body>
 </html>
