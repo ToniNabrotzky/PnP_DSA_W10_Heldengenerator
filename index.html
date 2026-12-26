@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heldengenerator DSA - W10</title>
+    <style>
+        /* Farbvorlagen */
+        :root{
+            --hintergrundfarbe: rgb(240, 240, 240, 1);
+            --hauptfarbe: rgb(100, 100, 200, 1);
+            --schriftfarbe: rgb(20, 20, 20, 1);
+            --boxenfarbe: rgb(40, 40, 40, 0.1);
+            --rahmenfarbe: rgb(100, 100, 100, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: var(--hintergrundfarbe);
+            padding: 10px;
+        }
+
+        header {
+            background: linear-gradient(135deg, rgb(125, 200, 200, 0.8) 0%, rgb(75, 125, 125, 0.8) 100%);
+            /* background-color: lightsalmon; */
+            color: var(--schriftfarbe);
+            padding: 10px;
+            text-align: center;
+            font-size: 28;
+            font-weight: bold;
+        }
+
+        /* #Main Grid Layout */
+        main{
+            display: grid;
+            grid-template-rows: auto auto auto;
+            gap: 0;
+        }
+
+        /* Row 1: Attribute | Portait | Notizen */
+        .row-top{
+            display: grid;
+            grid-template-columns: auto 400px auto auto;
+            height: 300px;
+        }
+
+        /* Row 2: Fertigkeiten | Vorteile | Inventar */
+        .row-middle{
+            display: grid;
+            grid-template-columns: auto auto auto;
+            height: 300px;
+        }
+
+        /* Row 3: Zauber | Liturgien */
+        .row-bottom{
+            display: grid;
+            grid-template-columns: auto auto auto;
+            height: 300px;
+        }
+
+        /* Container-Boxen */
+        .attribute-box, .quirk-box, .notebook-box{
+            margin: 2px;
+            border: 1px solid var(--hauptfarbe);
+            padding: 15px;
+            background-color: var(--boxenfarbe);
+            overflow-y: auto;
+        }
+        .skills-box, .advantages-box, .inventory-box{
+            margin: 2px;
+            border: 1px solid var(--hauptfarbe);
+            padding: 15px;
+            background-color: var(--boxenfarbe);
+            overflow-y: auto;
+        }        
+        .spells-box, .liturgy-box{
+            margin: 2px;
+            border: 1px solid var(--hauptfarbe);
+            padding: 15px;
+            background-color: var(--boxenfarbe);
+            overflow-y: auto;
+        }
+
+        .portrait-box{
+            margin: 2px;
+            border: 1px solid var(--hauptfarbe);
+            padding: 10px;
+            background-color: var(--boxenfarbe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        /* Kommentarboxen */
+        .comment-box{
+            margin-top: 5px;
+            border: 1px solid var(--rahmenfarbe);
+            border-left: 4px solid var(--hauptfarbe);
+            padding: 5px;
+            background-color: var(--boxenfarbe);
+            font-size: 12px;
+            font-weight: bold;
+            overflow-y: auto;
+        }
+
+        /* Box-Titel */
+        .box-title{
+            margin-bottom: 5px;
+            border-bottom: 2px solid var(--hauptfarbe);
+            padding-bottom: 2px;
+            color: var(--schriftfarbe);
+            font-weight: bold;
+            overflow-y: auto;
+        }
+
+        /* Container-Inhalte */
+        .attribute-primary {
+            background-color: #e8f5e9;
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .attribute-secondary {
+            background-color: #fff3e0;
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+        }
+
+        .portrait-placeholder {
+            margin: 5px;
+            width: 100%;
+            height: 180px;
+            background-color: var(--hintergrundfarbe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--rahmenfarbe);
+            font-size: 14px;
+            border: 2px dashed var(--rahmenfarbe);
+        }
+
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* List styling */
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        li {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        li:last-child {
+            border-bottom: none;
+        }
+
+        .skill-item, .advantage-item, .equipment-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+        }
+
+        .value {
+            font-weight: bold;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Heldengenerator</h1>
+        <div class="toolbar">
+            <input id="hero_name" placeholder="Heldenname" aria-label="Name des Helden">
+            <label><input type="checkbox" id="has_spells"> Zauber</label>
+            <label><input type="checkbox" id="has_liturgy"> Liturgien</input>
+            <span id="status" role="status"></span>
+        </div>
+    </header>
+    <main>
+        <!-- Reihe 1: Attribute | Portait | Notizen -->
+         <div class="row-top">
+            <div class="attribute-box">
+                <div class="box-title">Attribute</div>
+                <div class="attribute-primary">Primärwerte</div>
+                <div class="attribute-secondary">Sekundärwerte</div>
+                <div class="comment-box">Kommentarbereich zu Held</div>
+                <textarea data-text="kommentar-attribute" placeholder="Kommentare"></textarea>
+            </div>
+
+            <div class="portrait-box">
+                <div class="portrait-placeholder">Charakterportrait</div>
+                <!-- <img id="portrait-img" alt="Portrait des Helden"> -->
+                <input type="file" id="portrait-file" accept="image/png,image/jpeg,image/webp">
+            </div>
+
+            <div class="quirk-box">
+                <div class="box-title">Eigenheiten</div>
+                <!-- Eigenheiten hier einfügen -->
+            </div>
+
+            <div class="notebook-box">
+                <div class="box-title">Notizbuch</div>
+                <!-- Eigene Notizen hier einfügen -->
+            </div>
+        </div>
+        
+        <!-- Reihe 2: Fertigkeiten | Vorteile | Inventar -->
+        <div class="row-middle">
+            <div class="skills-box">
+                <div class="box-title">Fertigkeiten</div>
+                <!-- Fertigkeiten hier einfügen -->
+                <div class="comment-box">Kommentarbereich zu Fertigkeiten</div>
+            </div>
+
+            <div class="advantages-box">
+                <div class="box-title">Vertiefende Vorteile</div>
+                <!-- Vorteile hier einfügen -->
+                <div class="comment-box">Kommentarbereich zu Vorteilen</div>
+            </div>
+
+            <div class="inventory-box">
+                <div class="box-title">Inventar</div>
+                <!-- Inventar (Waffen, Rüstungen, sonstige Ausrüstung) hier einfügen -->
+                <div class="comment-box">Kommentarbereich Inventar</div>
+            </div>
+            
+         </div>
+
+         <!-- Row 3: Zauber | Liturgien -->
+         <div class="row-bottom">
+            <div class="spells-box">
+                <div class="box-title">Zauber</div>
+                <!-- Zauber hier einfügen -->
+                <div class="comment-box">Kommentarbereich zu Zauber</div>
+            </div>
+
+            <div class="liturgy-box">
+                <div class="box-title">Liturgien</div>
+                <!-- Liturgien hier einfügen -->
+                <div class="comment-box">Kommentarbereich zu Liturgien</div>
+            </div>
+         </div>
+    </main>
+
+
+</body>
+</html>
