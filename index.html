@@ -46,7 +46,7 @@
         --radius-sm: 2px;
         --radius-md: 4px;
       }
-      
+
       * {
         margin: 0;
         padding: 0;
@@ -227,7 +227,7 @@
         font-size: var(--font-size-base);
         border: 2px dashed var(--boxenfarbe_rahmen);
       }
-      
+
       /* Attribute-Box Styles */
       .attribute-info {
         font-size: var(--font-size-base);
@@ -252,7 +252,6 @@
 
       .attribute-table th {
         background-color: var(--boxenfarbe_rahmen);
-        /* font-weight: bold; */
       }
 
       .attribute-atw,
@@ -433,8 +432,254 @@
     </main>
 
     <script>
+      /* ==========================================================================
+         Daten und DOM-Referenzen
+         ========================================================================== */
+
+      const primaryAttributes = [
+        "Stärke (ST)",
+        "Geschick (GE)",
+        "Konstitution (KO)",
+        "Intelligenz (IQ)",
+        "Willenskraft (WK)",
+        "Wahrnehmung (WA)",
+      ];
+
       const heroName = document.getElementById("hero_name");
       const status = document.getElementById("status");
+
+      /* ==========================================================================
+         Hauptinitialisierung
+         ========================================================================== */
+
+      /**
+       * Zentraler Einstiegspunkt der Anwendung.
+       * Hier werden später weitere Module wie Fertigkeiten, Vorteile und Inventar
+       * initialisiert.
+       */
+      function initialize() {
+        registerEventListeners();
+        initializeAttributes();
+      }
+
+      /* ==========================================================================
+         Attribute
+         ========================================================================== */
+
+      /**
+       * Initialisiert die Attribut-Tabelle und ihren Anfangszustand.
+       */
+      function initializeAttributes() {
+        primaryAttributes.forEach((attr) => {
+          createAttributeRow(attr);
+        });
+
+        updateAttributes();
+      }
+
+      /**
+       * Erstellt eine Attributzeile mit ATW-, Modifikator-, Fokus- und ATP-Feldern.
+       * @param {string} attrName - Anzeigename und Kurzzeichen des Attributs
+       */
+      function createAttributeRow(attrName) {
+        const tbody = document.querySelector("#attribute-table tbody");
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = attrName;
+        nameCell.style.fontWeight = "bold";
+        nameCell.style.textAlign = "left";
+        row.appendChild(nameCell);
+
+        const atwCell = document.createElement("td");
+        const atwInput = document.createElement("input");
+        atwInput.type = "number";
+        atwInput.className = "attribute-atw";
+        atwInput.dataset.attr = attrName;
+        atwInput.placeholder = "ATW";
+        atwInput.min = "0";
+        atwCell.appendChild(atwInput);
+        row.appendChild(atwCell);
+
+        const modCell = document.createElement("td");
+        const modInput = document.createElement("input");
+        modInput.type = "number";
+        modInput.className = "attribute-modifier";
+        modInput.dataset.attr = attrName;
+        modInput.placeholder = "0";
+        modCell.appendChild(modInput);
+        row.appendChild(modCell);
+
+        const focusCell = document.createElement("td");
+        const focusInput = document.createElement("input");
+        focusInput.type = "number";
+        focusInput.className = "attribute-focus";
+        focusInput.dataset.attr = attrName;
+        focusInput.placeholder = "0";
+        focusInput.min = "0";
+        focusCell.appendChild(focusInput);
+        row.appendChild(focusCell);
+
+        const atpCell = document.createElement("td");
+        atpCell.className = "attribute-atp";
+        atpCell.textContent = "0";
+        atpCell.dataset.attr = attrName;
+        row.appendChild(atpCell);
+
+        tbody.appendChild(row);
+      }
+
+      /**
+       * Aktualisiert die Stufenübersicht und die ATP-Werte der Tabelle.
+       */
+      function updateAttributes() {
+        const epHero = parseInt(document.getElementById("ep_hero").value) || 0;
+        const infoBox = document.getElementById("attribute-info");
+
+        infoBox.style.display = "block";
+
+        const level = calculateLevel(epHero);
+        const rankData = calculateRank(level);
+        const atw_sum_max = calculateAttributeSum(level);
+        const atw_max = calculateAttributeMax(epHero);
+
+        infoBox.innerHTML = `
+                <strong>Stufe:</strong> ${level} (Rang: ${rankData.roman} - ${rankData.title})<br>
+                <strong>Max. ATW-Summe:</strong> ${atw_sum_max}<br>
+                <strong>Max. ATW-Wert:</strong> ${atw_max}<br>
+            `;
+
+        primaryAttributes.forEach((attr) => {
+          const atwInput = document.querySelector(`input[data-attr="${attr}"]`);
+          const modInput = document.querySelector(
+            `input[data-attr="${attr}"].attribute-modifier`,
+          );
+          const focusInput = document.querySelector(
+            `input[data-attr="${attr}"].attribute-focus`,
+          );
+          const atpCell = document.querySelector(
+            `td[data-attr="${attr}"].attribute-atp`,
+          );
+
+          const atw = parseInt(atwInput.value) || 0;
+          const mod = parseInt(modInput.value) || 0;
+          const focus = parseInt(focusInput.value) || 0;
+          const atp = calculateATP(atw, mod, focus);
+
+          atpCell.textContent = atp;
+        });
+      }
+
+      /* ==========================================================================
+         Event-Listener
+         ========================================================================== */
+
+      /**
+       * Registriert alle vorhandenen Event-Listener.
+       * Dynamisch ergänzte Bereiche werden zukünftig ebenfalls hier eingebunden.
+       */
+      function registerEventListeners() {
+        document
+          .getElementById("ep_hero")
+          .addEventListener("input", updateAttributes);
+
+        document
+          .getElementById("attribute-table")
+          .addEventListener("input", updateAttributes);
+
+        document
+          .getElementById("save_hero")
+          .addEventListener("click", async () => {
+            const name = heroName.value.trim();
+            if (!name) {
+              status.textContent = "Bitte einen Heldennamen eingeben.";
+              heroName.focus();
+              return;
+            }
+
+            const hero = {
+              name: name,
+              hasSpells: document.getElementById("has_spells").checked,
+              hasLiturgy: document.getElementById("has_liturgy").checked,
+            };
+            const filename = heroFilename(name);
+            const data = new Blob([JSON.stringify(hero, null, 2)], {
+              type: "application/json",
+            });
+            status.textContent = "";
+
+            try {
+              if (typeof window.showSaveFilePicker === "function") {
+                const handle = await window.showSaveFilePicker({
+                  suggestedName: filename,
+                  types: [
+                    {
+                      description: "JSON-Datei",
+                      accept: { "application/json": [".json"] },
+                    },
+                  ],
+                });
+                const writable = await handle.createWritable();
+                await writable.write(data);
+                await writable.close();
+                status.textContent = "Held gespeichert.";
+              } else {
+                const url = URL.createObjectURL(data);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = filename;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                status.textContent =
+                  "Download gestartet. Der Speicherort hängt von den Browsereinstellungen ab.";
+              }
+            } catch (error) {
+              if (error.name === "AbortError") {
+                status.textContent = "Speichern abgebrochen.";
+              } else {
+                console.error("Held konnte nicht gespeichert werden:", error);
+                status.textContent =
+                  "Speichern fehlgeschlagen. Bitte erneut versuchen.";
+              }
+            }
+          });
+
+        document.getElementById("load_hero").addEventListener("click", () => {
+          document.getElementById("hero-file").click();
+        });
+
+        document
+          .getElementById("hero-file")
+          .addEventListener("change", async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            status.textContent = "";
+            try {
+              const text = await file.text();
+              const hero = JSON.parse(text);
+              if (
+                !hero.name ||
+                typeof hero.hasSpells !== "boolean" ||
+                typeof hero.hasLiturgy !== "boolean"
+              ) {
+                throw new Error("Ungültiges Format");
+              }
+              heroName.value = hero.name;
+              document.getElementById("has_spells").checked = hero.hasSpells;
+              document.getElementById("has_liturgy").checked = hero.hasLiturgy;
+              updateAttributes();
+              status.textContent = "Held geladen.";
+            } catch (error) {
+              console.error("Fehler beim Laden:", error);
+              status.textContent = "Laden fehlgeschlagen: " + error.message;
+            }
+          });
+      }
+
+      /* ==========================================================================
+         Speichern und Laden
+         ========================================================================== */
 
       function heroFilename(name) {
         let filename = name
@@ -451,6 +696,10 @@
         return filename + ".json";
       }
 
+      /**
+       * Lädt Heldendaten über eine URL. Diese Funktion wird aktuell nicht
+       * verwendet und bleibt als vorbereitete Hilfsfunktion erhalten.
+       */
       function loadHeroFromPath(path) {
         fetch(path)
           .then((response) => {
@@ -469,105 +718,9 @@
           });
       }
 
-      document
-        .getElementById("save_hero")
-        .addEventListener("click", async () => {
-          const name = heroName.value.trim();
-          if (!name) {
-            status.textContent = "Bitte einen Heldennamen eingeben.";
-            heroName.focus();
-            return;
-          }
-
-          const hero = {
-            name: name,
-            hasSpells: document.getElementById("has_spells").checked,
-            hasLiturgy: document.getElementById("has_liturgy").checked,
-          };
-          const filename = heroFilename(name);
-          const data = new Blob([JSON.stringify(hero, null, 2)], {
-            type: "application/json",
-          });
-          status.textContent = "";
-
-          try {
-            if (typeof window.showSaveFilePicker === "function") {
-              const handle = await window.showSaveFilePicker({
-                suggestedName: filename,
-                types: [
-                  {
-                    description: "JSON-Datei",
-                    accept: { "application/json": [".json"] },
-                  },
-                ],
-              });
-              const writable = await handle.createWritable();
-              await writable.write(data);
-              await writable.close();
-              status.textContent = "Held gespeichert.";
-            } else {
-              const url = URL.createObjectURL(data);
-              const link = document.createElement("a");
-              link.href = url;
-              link.download = filename;
-              link.click();
-              setTimeout(() => URL.revokeObjectURL(url), 1000);
-              status.textContent =
-                "Download gestartet. Der Speicherort hängt von den Browsereinstellungen ab.";
-            }
-          } catch (error) {
-            if (error.name === "AbortError") {
-              status.textContent = "Speichern abgebrochen.";
-            } else {
-              console.error("Held konnte nicht gespeichert werden:", error);
-              status.textContent =
-                "Speichern fehlgeschlagen. Bitte erneut versuchen.";
-            }
-          }
-        });
-
-      document.getElementById("load_hero").addEventListener("click", () => {
-        document.getElementById("hero-file").click();
-      });
-
-      document
-        .getElementById("hero-file")
-        .addEventListener("change", async (event) => {
-          const file = event.target.files[0];
-          if (!file) return;
-
-          status.textContent = "";
-          try {
-            const text = await file.text();
-            const hero = JSON.parse(text);
-            if (
-              !hero.name ||
-              typeof hero.hasSpells !== "boolean" ||
-              typeof hero.hasLiturgy !== "boolean"
-            ) {
-              throw new Error("Ungültiges Format");
-            }
-            heroName.value = hero.name;
-            document.getElementById("has_spells").checked = hero.hasSpells;
-            document.getElementById("has_liturgy").checked = hero.hasLiturgy;
-            status.textContent = "Held geladen.";
-          } catch (error) {
-            console.error("Fehler beim Laden:", error);
-            status.textContent = "Laden fehlgeschlagen: " + error.message;
-          }
-        });
-
-      /* Attribute-Berechnung */
-
-      // Primärattribute in DSA
-      const primaryAttributes = [
-        "Stärke (ST)",
-        "Geschick (GE)",
-        "Konstitution (KO)",
-        "Intelligenz (IQ)",
-        "Willenskraft (WK)",
-        "Wahrnehmung (WA)",
-      ];
+      /* ==========================================================================
+         Berechnungs- und sonstige Hilfsfunktionen
+         ========================================================================== */
 
       /**
        * Berechnet die Heldestufe aus Erfahrungspunkten
@@ -589,7 +742,7 @@
        */
       function calculateRank(level) {
         if (level < 6) return { arabic: 0, roman: "0", title: "Niete" };
-        
+
         const rankRanges = [
           { min: 6, max: 10, arabic: 1, roman: "I", title: "Anfänger" },
           { min: 11, max: 15, arabic: 2, roman: "II", title: "Erfahren" },
@@ -598,16 +751,26 @@
           { min: 26, max: 30, arabic: 5, roman: "V", title: "Weltklasse" },
           { min: 31, max: 35, arabic: 6, roman: "VI", title: "Übermensch" },
           { min: 36, max: 40, arabic: 7, roman: "VII", title: "Übermensch" },
-          { min: 41, max: Infinity, arabic: 8, roman: "VIII", title: "Übermensch" }
+          {
+            min: 41,
+            max: Infinity,
+            arabic: 8,
+            roman: "VIII",
+            title: "Übermensch",
+          },
         ];
-        
+
         for (let i = 0; i < rankRanges.length; i++) {
           const range = rankRanges[i];
           if (level >= range.min && level <= range.max) {
-            return { arabic: range.arabic, roman: range.roman, title: range.title };
+            return {
+              arabic: range.arabic,
+              roman: range.roman,
+              title: range.title,
+            };
           }
         }
-        
+
         // Fallback für sehr hohe Stufen
         return { arabic: 8, roman: "VIII", title: "Übermensch" };
       }
@@ -620,7 +783,7 @@
        */
       function calculateAttributeMax(ep) {
         const level = calculateLevel(ep);
-        
+
         // ATW-Maximum basierend auf Stufe
         const maxValues = [
           { min: 1, max: 5, value: 10 },
@@ -631,16 +794,16 @@
           { min: 26, max: 30, value: 20 },
           { min: 31, max: 35, value: 22 },
           { min: 36, max: 40, value: 24 },
-          { min: 41, max: Infinity, value: 26 }
+          { min: 41, max: Infinity, value: 26 },
         ];
-        
+
         for (let i = 0; i < maxValues.length; i++) {
           const range = maxValues[i];
           if (level >= range.min && level <= range.max) {
             return range.value;
           }
         }
-        
+
         // Fallback für sehr hohe Stufen
         return 26;
       }
@@ -665,139 +828,14 @@
        * @returns {number} Die berechneten ATP
        */
       function calculateATP(atw, mod, focus) {
-        return Math.floor((atw+mod) / 3) - 2 + focus;
+        return Math.floor((atw + mod) / 3) - 2 + focus;
       }
 
+      /* ==========================================================================
+         Start
+         ========================================================================== */
 
-
-      /**
-       * Initialisiert die Attribute-Box mit Eingabefeldern
-       */
-      function initializeAttributes() {
-        // EP-Eingabefelder existieren bereits im HTML, Event Listener hinzufügen
-        const epInput = document.getElementById("ep_hero");
-        
-        if (epInput) {
-          epInput.addEventListener("input", updateAttributes);
-        }
-
-        // Initialisiere die Attribut-Zeilen (immer ausführen!)
-        primaryAttributes.forEach((attr, index) => {
-          createAttributeRow(attr, index);
-        });
-
-        // Jetzt erst aktualisieren, da die Zellen existieren
-        updateAttributes();
-      }
-
-      /**
-       * Erstellt eine Zeile für ein Attribut mit allen Eingabefeldern
-       * @param {string} attrName - Name des Attributs (ST, GE, etc.)
-       * @param {number} index - Index der Zeile
-       */
-      function createAttributeRow(attrName, index) {
-        const tbody = document.querySelector("#attribute-table tbody");
-        const row = document.createElement("tr");
-
-        // Attribut-Name (z.B. "ST")
-        const nameCell = document.createElement("td");
-        nameCell.textContent = attrName;
-        nameCell.style.fontWeight = "bold";
-        nameCell.style.textAlign = "left";
-        row.appendChild(nameCell);
-
-        // ATW Input (Attributwert)
-        const atwCell = document.createElement("td");
-        const atwInput = document.createElement("input");
-        atwInput.type = "number";
-        atwInput.className = "attribute-atw";
-        atwInput.dataset.attr = attrName;
-        atwInput.placeholder = "ATW";
-        atwInput.min = "0";
-        atwCell.appendChild(atwInput);
-        row.appendChild(atwCell);
-
-        // Mod (berechnet, readonly)
-        const modCell = document.createElement("td");
-        const modInput = document.createElement("input");
-        modInput.type = "number";
-        modInput.className = "attribute-modifier";
-        modInput.dataset.attr = attrName;
-        modInput.placeholder= "0";
-        modCell.appendChild(modInput);
-        row.appendChild(modCell);
-
-        // Fokus Input
-        const focusCell = document.createElement("td");
-        const focusInput = document.createElement("input");
-        focusInput.type = "number";
-        focusInput.className = "attribute-focus";
-        focusInput.dataset.attr = attrName;
-        focusInput.placeholder = "0";
-        focusInput.min = "0";
-        focusCell.appendChild(focusInput);
-        row.appendChild(focusCell);
-
-        // ATP (berechnet, readonly)
-        const atpCell = document.createElement("td");
-        atpCell.className = "attribute-atp";
-        atpCell.textContent = "0";
-        atpCell.dataset.attr = attrName;
-        row.appendChild(atpCell);
-
-        tbody.appendChild(row);
-      }
-
-      /**
-       * Aktualisiert alle Attribute basierend auf den EP-Wert
-       */
-      function updateAttributes() {
-        const epHero = parseInt(document.getElementById("ep_hero").value) || 0;
-
-        const infoBox = document.getElementById("attribute-info");
-        infoBox.style.display = "block";
-
-        // Berechne Level und Rank
-        const level = calculateLevel(epHero);
-        const rankData = calculateRank(level);
-        const atw_sum_max = calculateAttributeSum(level);
-        const atw_max = calculateAttributeMax(epHero);
-
-        // Zeige Info-Box mit Berechnungen
-        infoBox.innerHTML = `
-                <strong>Stufe:</strong> ${level} (Rang: ${rankData.roman} - ${rankData.title})<br>
-                <strong>Max. ATW-Summe:</strong> ${atw_sum_max}<br>
-                <strong>Max. ATW-Wert:</strong> ${atw_max}<br>
-            `;
-
-        // Aktualisiere ATP Anzeige
-        primaryAttributes.forEach((attr) => {
-          const atwInput = document.querySelector(`input[data-attr="${attr}"]`);
-          const modInput = document.querySelector(
-            `input[data-attr="${attr}"].attribute-modifier`,
-          );
-          const focusInput = document.querySelector(
-            `input[data-attr="${attr}"].attribute-focus`,
-          );
-          const atpCell = document.querySelector(
-            `td[data-attr="${attr}"].attribute-atp`,
-          );
-
-          // Alle 3 Eingabewerte lesen und in Zahlen umwandeln
-          const atw = parseInt(atwInput.value) || 0;
-          const mod = parseInt(modInput.value) || 0;
-          const focus = parseInt(focusInput.value) || 0;
-          
-          // ATP berechnen
-          const atp = calculateATP(atw, mod, focus);
-
-          // Aktualisiere ATP Anzeige
-          atpCell.textContent = atp;
-        });
-      }
-
-      // Initialisiere Attribute beim Laden der Seite
-      initializeAttributes();
+      initialize();
     </script>
   </body>
 </html>
