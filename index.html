@@ -1,438 +1,803 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Heldengenerator DSA - W10</title>
     <style>
-        /* Farbvorlagen */
-        :root{
-            --hintergrundfarbe: rgb(240, 240, 240, 1);
-            --hauptfarbe: rgb(100, 100, 200, 1);
-            --hauptfarbe_hover: rgb(80, 80, 160, 1);
-            --schriftfarbe: rgb(20, 20, 20, 1);
-            --boxenfarbe: rgb(40, 40, 40, 0.1);
-            --rahmenfarbe: rgb(100, 100, 100, 0.8);
-            
-            /* Spacing */
-            --spacing-xs: 2px;
-            --spacing-sm: 5px;
-            --spacing-md: 8px;
-            --spacing-lg: 14px;
-            
-            /* Typography */
-            --font-size-sm: 12px;
-            --font-size-base: 14px;
-            --font-size-lg: 16px;
-            
-            /* Border Radius */
-            --radius-sm: 2px;
-            --radius-md: 4px;
-        }
+      /* Farbvorlagen */
+      :root {
+        --hintergrundfarbe: rgba(245, 245, 245, 1);
+        --transprarentfarbe: rgba(245, 245, 245, 0);
+        --toolbarfarbe1: rgba(125, 200, 200, 0.75);
+        --toolbarfarbe2: rgba(75, 125, 125, 0.75);
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        --hauptfarbe: rgba(100, 100, 200, 1);
+        --hauptfarbe_hover: rgba(80, 80, 160, 1);
 
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            background-color: var(--hintergrundfarbe);
-            padding: var(--spacing-md);
-            color: var(--schriftfarbe);
-        }
+        --scrollfarbe: rgba(135, 135, 135, 1);
+        --scrollfarbe_hover: rgba(85, 85, 85, 1);
 
-        header {
-            background: linear-gradient(135deg, rgb(125, 200, 200, 0.8) 0%, rgb(75, 125, 125, 0.8) 100%);
-            color: var(--schriftfarbe);
-            padding: var(--spacing-md);
-            text-align: center;
-            font-size: var(--font-size-lg);
-            font-weight: bold;
-        }
+        --boxenfarbe: rgba(240, 240, 240, 1);
+        --boxenfarbe_rahmen: rgba(140, 140, 140, 1);
+        --boxenfarbe_schrift: rgba(20, 20, 20, 1);
 
-        /* Toolbar */
-        .toolbar {
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-md);
-            margin-top: var(--spacing-md);
-        }
+        --infofarbe: rgba(175, 225, 250, 1);
+        --infofarbe_schrift: rgba(75, 125, 150, 1);
 
-        #hero_name {
-            width: 250px;
-            max-width: 100%;
-            padding: var(--spacing-sm);
-            font-size: var(--font-size-base);
-            border: 1px solid var(--rahmenfarbe);
-            border-radius: var(--radius-md);
-        }
+        --warnfarbe: rgba(180, 80, 80, 0.8);
+        --warnfarbe_schrift: rgba(255, 255, 255, 1);
 
-        #save_hero, #load_hero {
-            margin-left: var(--spacing-md);
-            padding: var(--spacing-sm) var(--spacing-lg);
-            font-size: var(--font-size-base);
-            background-color: var(--hauptfarbe);
-            color: white;
-            border: none;
-            border-radius: var(--radius-md);
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
+        --erfolgfarbe: rgba(75, 125, 100, 0.8);
+        --erfolgfarbe_schrift: rgba(255, 255, 255, 1);
 
-        #save_hero:hover, #load_hero:hover {
-            background-color: var(--hauptfarbe_hover);
-        }
+        /* Spacing */
+        --spacing-xs: 2px;
+        --spacing-sm: 5px;
+        --spacing-md: 8px;
+        --spacing-lg: 14px;
 
-        #save_hero:focus-visible, #load_hero:focus-visible {
-            outline: 2px solid var(--hauptfarbe);
-            outline-offset: 2px;
-        }
+        /* Typography */
+        --font-size-sm: 12px;
+        --font-size-base: 14px;
+        --font-size-lg: 16px;
 
-        /* #Main Grid Layout */
-        main{
-            display: grid;
-            grid-template-rows: auto auto auto;
-            gap: 0;
-        }
+        /* Border Radius */
+        --radius-sm: 2px;
+        --radius-md: 4px;
+      }
+      
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-        /* Row 1: Attribute | Portait | Notizen */
-        .row-top{
-            display: grid;
-            grid-template-columns: auto 400px auto auto;
-            height: 300px;
-        }
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: var(--hintergrundfarbe);
+        padding: var(--spacing-md);
+        color: var(--boxenfarbe_schrift);
+      }
 
-        /* Row 2: Fertigkeiten | Vorteile | Inventar */
-        .row-middle{
-            display: grid;
-            grid-template-columns: auto auto auto;
-            height: 300px;
-        }
+      header {
+        background: linear-gradient(
+          135deg,
+          var(--toolbarfarbe1) 0%,
+          var(--toolbarfarbe2) 100%
+        );
+        color: var(--boxenfarbe_schrift);
+        padding: var(--spacing-md);
+        text-align: center;
+        font-size: var(--font-size-lg);
+        font-weight: bold;
+      }
 
-        /* Row 3: Zauber | Liturgien */
-        .row-bottom{
-            display: grid;
-            grid-template-columns: auto auto auto;
-            height: 300px;
-        }
+      /* Toolbar */
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md);
+        margin-top: var(--spacing-md);
+      }
 
-        /* Container-Boxen */
-        .attribute-box, .quirk-box, .notebook-box{
-            margin: var(--spacing-xs);
-            border: 1px solid var(--hauptfarbe);
-            padding: var(--spacing-lg);
-            background-color: var(--boxenfarbe);
-            overflow-y: auto;
-        }
-        .skills-box, .advantages-box, .inventory-box{
-            margin: var(--spacing-xs);
-            border: 1px solid var(--hauptfarbe);
-            padding: var(--spacing-lg);
-            background-color: var(--boxenfarbe);
-            overflow-y: auto;
-        }        
-        .spells-box, .liturgy-box{
-            margin: var(--spacing-xs);
-            border: 1px solid var(--hauptfarbe);
-            padding: var(--spacing-lg);
-            background-color: var(--boxenfarbe);
-            overflow-y: auto;
-        }
+      #hero_name {
+        width: 250px;
+        max-width: 100%;
+        padding: var(--spacing-sm);
+        font-size: var(--font-size-base);
+        border: 1px solid var(--boxenfarbe_rahmen);
+        border-radius: var(--radius-md);
+      }
 
-        .portrait-box{
-            margin: var(--spacing-xs);
-            border: 1px solid var(--hauptfarbe);
-            padding: var(--spacing-md);
-            background-color: var(--boxenfarbe);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow-y: auto;
-        }
+      #save_hero,
+      #load_hero {
+        margin-left: var(--spacing-md);
+        padding: var(--spacing-sm) var(--spacing-lg);
+        font-size: var(--font-size-base);
+        background-color: var(--hauptfarbe);
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
 
-        /* Kommentarboxen */
-        .comment-box{
-            margin-top: var(--spacing-sm);
-            border: 1px solid var(--rahmenfarbe);
-            border-left: 4px solid var(--hauptfarbe);
-            padding: var(--spacing-sm);
-            background-color: var(--boxenfarbe);
-            font-size: var(--font-size-sm);
-            font-weight: bold;
-            overflow-y: auto;
-        }
+      #save_hero:hover,
+      #load_hero:hover {
+        background-color: var(--hauptfarbe_hover);
+      }
 
-        /* Box-Titel */
-        .box-title{
-            margin-bottom: var(--spacing-sm);
-            border-bottom: 2px solid var(--hauptfarbe);
-            padding-bottom: var(--spacing-xs);
-            color: var(--schriftfarbe);
-            font-weight: bold;
-            overflow-y: auto;
-        }
+      #save_hero:focus-visible,
+      #load_hero:focus-visible {
+        outline: 2px solid var(--hauptfarbe);
+        outline-offset: 2px;
+      }
 
-        /* Container-Inhalte */
-        .attribute-primary {
-            background-color: #e8f5e9;
-            padding: var(--spacing-md);
-            margin-bottom: var(--spacing-sm);
-            border-radius: var(--radius-md);
-            font-weight: bold;
-        }
-        .attribute-secondary {
-            background-color: #fff3e0;
-            padding: var(--spacing-md);
-            margin-bottom: var(--spacing-sm);
-            border-radius: var(--radius-md);
-        }
+      /* EP-Eingabefelder */
+      #ep_hero,
+      .ep_cost,
+      .ep_rest {
+        width: 120px;
+        max-width: 100%;
+        padding: var(--spacing-sm);
+        background-color: var(--infofarbe);
+        font-weight: bold;
+        font-size: var(--font-size-base);
+        color: var(--infofarbe_schrift);
+        border: 1px solid var(--infofarbe_rahmen);
+        border-radius: var(--radius-md);
+        text-align: center;
+      }
 
-        .portrait-placeholder {
-            margin: var(--spacing-sm);
-            width: 100%;
-            height: 180px;
-            background-color: var(--hintergrundfarbe);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--rahmenfarbe);
-            font-size: var(--font-size-base);
-            border: 2px dashed var(--rahmenfarbe);
-        }
+      #ep_hero::placeholder {
+        font-weight: normal;
+      }
 
+      .ep_cost {
+        background-color: var(--warnfarbe);
+        color: var(--warnfarbe_schrift);
+      }
 
-        /* Scrollbar styling */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #888;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #555;
-        }
+      .ep_rest {
+        background-color: var(--erfolgfarbe);
+        color: var(--erfolgfarbe_schrift);
+      }
 
-        /* List styling */
-        ul {
-            list-style: none;
-            padding-left: 0;
-        }
+      /* #Main Grid Layout */
+      main {
+        display: grid;
+        grid-template-rows: auto auto auto;
+        gap: 0;
+      }
 
-        li {
-            padding: 5px 0;
-            border-bottom: 1px solid #eee;
-        }
-        li:last-child {
-            border-bottom: none;
-        }
+      /* Row 1: Attribute | Portait | Notizen */
+      .row-top {
+        display: grid;
+        grid-template-columns: auto 400px auto auto;
+        height: 300px;
+      }
 
-        .skill-item, .advantage-item, .equipment-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 4px 0;
-        }
+      /* Row 2: Fertigkeiten | Vorteile | Inventar */
+      .row-middle {
+        display: grid;
+        grid-template-columns: auto auto auto;
+        height: 300px;
+      }
 
-        .value {
-            font-weight: bold;
-            color: #667eea;
-        }
+      /* Row 3: Zauber | Liturgien */
+      .row-bottom {
+        display: grid;
+        grid-template-columns: auto auto auto;
+        height: 300px;
+      }
+
+      /* Container-Boxen */
+      .attribute-box,
+      .quirk-box,
+      .notebook-box,
+      .skills-box,
+      .advantages-box,
+      .inventory-box,
+      .spells-box,
+      .liturgy-box,
+      .portrait-box {
+        margin: var(--spacing-xs);
+        border: 1px solid var(--hauptfarbe);
+        padding: var(--spacing-lg);
+        background-color: var(--boxenfarbe);
+        overflow-y: auto;
+      }
+
+      .portrait-box {
+        padding: var(--spacing-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .comment-box {
+        margin-top: var(--spacing-sm);
+        border: 1px solid var(--boxenfarbe_rahmen);
+        border-left: 4px solid var(--hauptfarbe);
+        padding: var(--spacing-sm);
+        background-color: var(--boxenfarbe);
+        font-size: var(--font-size-sm);
+        font-weight: bold;
+        overflow-y: auto;
+      }
+
+      .box-title {
+        margin-bottom: var(--spacing-sm);
+        border-bottom: 2px solid var(--hauptfarbe);
+        padding-bottom: var(--spacing-xs);
+        color: var(--boxenfarbe_schrift);
+        font-weight: bold;
+        overflow-y: auto;
+      }
+
+      .portrait-placeholder {
+        margin: var(--spacing-sm);
+        width: 100%;
+        height: 180px;
+        background-color: var(--hintergrundfarbe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--boxenfarbe_rahmen);
+        font-size: var(--font-size-base);
+        border: 2px dashed var(--boxenfarbe_rahmen);
+      }
+      
+      /* Attribute-Box Styles */
+      .attribute-info {
+        font-size: var(--font-size-base);
+        margin-bottom: var(--spacing-sm);
+        padding: var(--spacing-xs);
+        background-color: var(--boxenfarbe);
+        border-radius: var(--radius-sm);
+      }
+
+      .attribute-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: var(--spacing-sm);
+      }
+
+      .attribute-table th,
+      .attribute-table td {
+        padding: var(--spacing-xs) var(--spacing-sm);
+        text-align: center;
+        border: 1px solid var(--boxenfarbe_rahmen);
+      }
+
+      .attribute-table th {
+        background-color: var(--boxenfarbe_rahmen);
+        /* font-weight: bold; */
+      }
+
+      .attribute-atw,
+      .attribute-modifier,
+      .attribute-focus {
+        width: 50px;
+        height: 25px;
+        padding: 2px;
+        text-align: center;
+        border: 1px solid var(--boxenfarbe_rahmen);
+        border-radius: var(--radius-sm);
+      }
+
+      /* Scrollbar styling */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--transprarentfarbe);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--scrollfarbe);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--scrollfarbe_hover);
+      }
+
+      /* List styling */
+      /* ul {
+        list-style: none;
+        padding-left: 0;
+      }
+
+      li {
+        padding: 5px 0;
+        border-bottom: 1px solid #eee;
+      }
+      li:last-child {
+        border-bottom: none;
+      } */
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <header>
-        <h1>Heldengenerator</h1>
-        <div class="toolbar">
-            <input id="hero_name" placeholder="Heldenname" aria-label="Name des Helden">
-            <label><input type="checkbox" id="has_spells"> Zauber</label>
-            <label><input type="checkbox" id="has_liturgy"> Liturgien</label>
-            <button type="button" id="save_hero">Held speichern</button>
-            <button type="button" id="load_hero">Held laden</button>
-            <input type="file" id="hero-file" accept=".json" style="display:none">
-            <span id="status" role="status"></span>
-        </div>
+      <h1>Heldengenerator</h1>
+      <div class="toolbar">
+        <input
+          id="hero_name"
+          placeholder="Heldenname"
+          aria-label="Name des Helden"
+        />
+        <label><input type="checkbox" id="has_spells" /> Zauber</label>
+        <label><input type="checkbox" id="has_liturgy" /> Liturgien</label>
+        <button type="button" id="save_hero">Held speichern</button>
+        <button type="button" id="load_hero">Held laden</button>
+        <input
+          type="file"
+          id="hero-file"
+          accept=".json"
+          style="display: none"
+        />
+
+        <!-- EP-Eingabefelder -->
+        <label for="ep_hero">EP:</label>
+        <input
+          id="ep_hero"
+          placeholder="300+40-15"
+          aria-label="Helden-Erfahrungspunkte"
+        />
+        <label>Kosten:</label>
+        <span class="ep_cost" aria-label="Kosten">0</span>
+        <label>Rest:</label>
+        <span class="ep_rest" aria-label="Übrige EP">0</span>
+
+        <span id="status" role="status"></span>
+      </div>
     </header>
     <main>
-        <!-- Reihe 1: Attribute | Portait | Notizen -->
-         <div class="row-top">
-            <div class="attribute-box">
-                <div class="box-title">Attribute</div>
-                <div class="attribute-primary">Primärwerte</div>
-                <div class="attribute-secondary">Sekundärwerte</div>
-                <div class="comment-box">Kommentarbereich zu Held</div>
-                <textarea data-text="kommentar-attribute" placeholder="Kommentare"></textarea>
-            </div>
+      <!-- Reihe 1: Attribute | Portait | Notizen -->
+      <div class="row-top">
+        <div class="attribute-box">
+          <div class="box-title">Attribute</div>
 
-            <div class="portrait-box">
-                <div class="portrait-placeholder">Charakterportrait</div>
-                <!-- <img id="portrait-img" alt="Portrait des Helden"> -->
-                <input type="file" id="portrait-file" accept="image/png,image/jpeg,image/webp">
-            </div>
+          <!-- EP und Stufen-Info -->
+          <div id="attribute-info" class="attribute-info">
+            <!-- Wird dynamisch gefüllt -->
+          </div>
 
-            <div class="quirk-box">
-                <div class="box-title">Eigenheiten</div>
-                <!-- Eigenheiten hier einfügen -->
-            </div>
+          <!-- Attribut-Tabelle -->
+          <table id="attribute-table" class="attribute-table">
+            <thead>
+              <tr>
+                <th>Attribut</th>
+                <th>ATW</th>
+                <th>Mod.</th>
+                <th>Fokus</th>
+                <th>ATP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Wird dynamisch gefüllt -->
+            </tbody>
+          </table>
 
-            <div class="notebook-box">
-                <div class="box-title">Notizbuch</div>
-                <!-- Eigene Notizen hier einfügen -->
-            </div>
+          <!-- Summe -->
+          <div
+            id="attribute-sum"
+            class="attribute-sum"
+            style="margin-top: var(--spacing-md); text-align: center"
+          >
+            <!-- Wird dynamisch gefüllt -->
+          </div>
+
+          <div class="comment-box">Kommentarbereich zu Held</div>
+          <textarea
+            data-text="kommentar-attribute"
+            placeholder="Kommentare"
+          ></textarea>
         </div>
-        
-        <!-- Reihe 2: Fertigkeiten | Vorteile | Inventar -->
-        <div class="row-middle">
-            <div class="skills-box">
-                <div class="box-title">Fertigkeiten</div>
-                <!-- Fertigkeiten hier einfügen -->
-                <div class="comment-box">Kommentarbereich zu Fertigkeiten</div>
-            </div>
 
-            <div class="advantages-box">
-                <div class="box-title">Vertiefende Vorteile</div>
-                <!-- Vorteile hier einfügen -->
-                <div class="comment-box">Kommentarbereich zu Vorteilen</div>
-            </div>
+        <div class="portrait-box">
+          <div class="portrait-placeholder">Charakterportrait</div>
+          <!-- <img id="portrait-img" alt="Portrait des Helden"> -->
+          <input
+            type="file"
+            id="portrait-file"
+            accept="image/png,image/jpeg,image/webp"
+          />
+        </div>
 
-            <div class="inventory-box">
-                <div class="box-title">Inventar</div>
-                <!-- Inventar (Waffen, Rüstungen, sonstige Ausrüstung) hier einfügen -->
-                <div class="comment-box">Kommentarbereich Inventar</div>
-            </div>
-            
-         </div>
+        <div class="quirk-box">
+          <div class="box-title">Eigenheiten</div>
+          <!-- Eigenheiten hier einfügen -->
+        </div>
 
-         <!-- Row 3: Zauber | Liturgien -->
-         <div class="row-bottom">
-            <div class="spells-box">
-                <div class="box-title">Zauber</div>
-                <!-- Zauber hier einfügen -->
-                <div class="comment-box">Kommentarbereich zu Zauber</div>
-            </div>
+        <div class="notebook-box">
+          <div class="box-title">Notizbuch</div>
+          <!-- Eigene Notizen hier einfügen -->
+        </div>
+      </div>
 
-            <div class="liturgy-box">
-                <div class="box-title">Liturgien</div>
-                <!-- Liturgien hier einfügen -->
-                <div class="comment-box">Kommentarbereich zu Liturgien</div>
-            </div>
-         </div>
+      <!-- Reihe 2: Fertigkeiten | Vorteile | Inventar -->
+      <div class="row-middle">
+        <div class="skills-box">
+          <div class="box-title">Fertigkeiten</div>
+          <!-- Fertigkeiten hier einfügen -->
+          <div class="comment-box">Kommentarbereich zu Fertigkeiten</div>
+        </div>
+
+        <div class="advantages-box">
+          <div class="box-title">Vertiefende Vorteile</div>
+          <!-- Vorteile hier einfügen -->
+          <div class="comment-box">Kommentarbereich zu Vorteilen</div>
+        </div>
+
+        <div class="inventory-box">
+          <div class="box-title">Inventar</div>
+          <!-- Inventar (Waffen, Rüstungen, sonstige Ausrüstung) hier einfügen -->
+          <div class="comment-box">Kommentarbereich Inventar</div>
+        </div>
+      </div>
+
+      <!-- Row 3: Zauber | Liturgien -->
+      <div class="row-bottom">
+        <div class="spells-box">
+          <div class="box-title">Zauber</div>
+          <!-- Zauber hier einfügen -->
+          <div class="comment-box">Kommentarbereich zu Zauber</div>
+        </div>
+
+        <div class="liturgy-box">
+          <div class="box-title">Liturgien</div>
+          <!-- Liturgien hier einfügen -->
+          <div class="comment-box">Kommentarbereich zu Liturgien</div>
+        </div>
+      </div>
     </main>
 
     <script>
-        const heroName = document.getElementById("hero_name");
-        const status = document.getElementById("status");
+      const heroName = document.getElementById("hero_name");
+      const status = document.getElementById("status");
 
-        function heroFilename(name) {
-            let filename = name
-                .replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")
-                .slice(0, 180)
-                .replace(/[. ]+$/g, "");
+      function heroFilename(name) {
+        let filename = name
+          .replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")
+          .slice(0, 180)
+          .replace(/[. ]+$/g, "");
 
-            if (!filename) {
-                filename = "Held";
+        if (!filename) {
+          filename = "Held";
+        }
+        if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(filename)) {
+          filename = "_" + filename;
+        }
+        return filename + ".json";
+      }
+
+      function loadHeroFromPath(path) {
+        fetch(path)
+          .then((response) => {
+            if (!response.ok) throw new Error("Datei nicht gefunden");
+            return response.json();
+          })
+          .then((hero) => {
+            heroName.value = hero.name;
+            document.getElementById("has_spells").checked = hero.hasSpells;
+            document.getElementById("has_liturgy").checked = hero.hasLiturgy;
+            status.textContent = "Held geladen.";
+          })
+          .catch((error) => {
+            console.error("Fehler beim Laden:", error);
+            status.textContent = "Laden fehlgeschlagen: " + error.message;
+          });
+      }
+
+      document
+        .getElementById("save_hero")
+        .addEventListener("click", async () => {
+          const name = heroName.value.trim();
+          if (!name) {
+            status.textContent = "Bitte einen Heldennamen eingeben.";
+            heroName.focus();
+            return;
+          }
+
+          const hero = {
+            name: name,
+            hasSpells: document.getElementById("has_spells").checked,
+            hasLiturgy: document.getElementById("has_liturgy").checked,
+          };
+          const filename = heroFilename(name);
+          const data = new Blob([JSON.stringify(hero, null, 2)], {
+            type: "application/json",
+          });
+          status.textContent = "";
+
+          try {
+            if (typeof window.showSaveFilePicker === "function") {
+              const handle = await window.showSaveFilePicker({
+                suggestedName: filename,
+                types: [
+                  {
+                    description: "JSON-Datei",
+                    accept: { "application/json": [".json"] },
+                  },
+                ],
+              });
+              const writable = await handle.createWritable();
+              await writable.write(data);
+              await writable.close();
+              status.textContent = "Held gespeichert.";
+            } else {
+              const url = URL.createObjectURL(data);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = filename;
+              link.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+              status.textContent =
+                "Download gestartet. Der Speicherort hängt von den Browsereinstellungen ab.";
             }
-            if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(filename)) {
-                filename = "_" + filename;
+          } catch (error) {
+            if (error.name === "AbortError") {
+              status.textContent = "Speichern abgebrochen.";
+            } else {
+              console.error("Held konnte nicht gespeichert werden:", error);
+              status.textContent =
+                "Speichern fehlgeschlagen. Bitte erneut versuchen.";
             }
-            return filename + ".json";
+          }
+        });
+
+      document.getElementById("load_hero").addEventListener("click", () => {
+        document.getElementById("hero-file").click();
+      });
+
+      document
+        .getElementById("hero-file")
+        .addEventListener("change", async (event) => {
+          const file = event.target.files[0];
+          if (!file) return;
+
+          status.textContent = "";
+          try {
+            const text = await file.text();
+            const hero = JSON.parse(text);
+            if (
+              !hero.name ||
+              typeof hero.hasSpells !== "boolean" ||
+              typeof hero.hasLiturgy !== "boolean"
+            ) {
+              throw new Error("Ungültiges Format");
+            }
+            heroName.value = hero.name;
+            document.getElementById("has_spells").checked = hero.hasSpells;
+            document.getElementById("has_liturgy").checked = hero.hasLiturgy;
+            status.textContent = "Held geladen.";
+          } catch (error) {
+            console.error("Fehler beim Laden:", error);
+            status.textContent = "Laden fehlgeschlagen: " + error.message;
+          }
+        });
+
+      /* Attribute-Berechnung */
+
+      // Primärattribute in DSA
+      const primaryAttributes = [
+        "Stärke (ST)",
+        "Geschick (GE)",
+        "Konstitution (KO)",
+        "Intelligenz (IQ)",
+        "Willenskraft (WK)",
+        "Wahrnehmung (WA)",
+      ];
+
+      /**
+       * Berechnet die Heldestufe aus Erfahrungspunkten
+       * Ab 300 EP steigt man pro 50 EP eine Stufe auf
+       * Formel: floor((EP - 300) / 50) + 1
+       * @param {number} ep - Erfahrungspunkte
+       * @returns {number} Die Stufe des Helden
+       */
+      function calculateLevel(ep) {
+        if (ep < 300) return 1;
+        return Math.floor((ep - 300) / 50) + 1;
+      }
+
+      /**
+       * Berechnet den Rang aus der Stufe
+       * Alle 5 Stufen ein neuer Rang als römische Zahl um Verwechslungen zu vermeiden
+       * @param {number} level - Die Stufe
+       * @returns {string} Der römische Rang (I, II, III, IV, V) oder "0" für Niete
+       */
+      function calculateRank(level) {
+        if (level < 6) return { arabic: 0, roman: "0", title: "Niete" };
+        
+        const rankRanges = [
+          { min: 6, max: 10, arabic: 1, roman: "I", title: "Anfänger" },
+          { min: 11, max: 15, arabic: 2, roman: "II", title: "Erfahren" },
+          { min: 16, max: 20, arabic: 3, roman: "III", title: "Veteran" },
+          { min: 21, max: 25, arabic: 4, roman: "IV", title: "Elite" },
+          { min: 26, max: 30, arabic: 5, roman: "V", title: "Weltklasse" },
+          { min: 31, max: 35, arabic: 6, roman: "VI", title: "Übermensch" },
+          { min: 36, max: 40, arabic: 7, roman: "VII", title: "Übermensch" },
+          { min: 41, max: Infinity, arabic: 8, roman: "VIII", title: "Übermensch" }
+        ];
+        
+        for (let i = 0; i < rankRanges.length; i++) {
+          const range = rankRanges[i];
+          if (level >= range.min && level <= range.max) {
+            return { arabic: range.arabic, roman: range.roman, title: range.title };
+          }
+        }
+        
+        // Fallback für sehr hohe Stufen
+        return { arabic: 8, roman: "VIII", title: "Übermensch" };
+      }
+
+      /**
+       * Berechnet das Maximum für ein Attribut basierend auf der Stufe
+       * Alle 5 Stufen erhöht sich das Maximum um 2
+       * @param {number} ep - Erfahrungspunkte (wird in Level umgewandelt)
+       * @returns {number} Das Max-Attribut-Wert (10-26)
+       */
+      function calculateAttributeMax(ep) {
+        const level = calculateLevel(ep);
+        
+        // ATW-Maximum basierend auf Stufe
+        const maxValues = [
+          { min: 1, max: 5, value: 10 },
+          { min: 6, max: 10, value: 12 },
+          { min: 11, max: 15, value: 14 },
+          { min: 16, max: 20, value: 16 },
+          { min: 21, max: 25, value: 18 },
+          { min: 26, max: 30, value: 20 },
+          { min: 31, max: 35, value: 22 },
+          { min: 36, max: 40, value: 24 },
+          { min: 41, max: Infinity, value: 26 }
+        ];
+        
+        for (let i = 0; i < maxValues.length; i++) {
+          const range = maxValues[i];
+          if (level >= range.min && level <= range.max) {
+            return range.value;
+          }
+        }
+        
+        // Fallback für sehr hohe Stufen
+        return 26;
+      }
+
+      /**
+       * Berechnet die Anzahl der zu verteilenden Attributspunkte (ATP-Summe)
+       * Stufe 1: 40 ATP, jede weitere Stufe +2 ATP
+       * Formel: 40 + (Level - 1) * 2 = 38 + Level * 2
+       * @param {number} ep - Erfahrungspunkte (wird in Level umgewandelt)
+       * @returns {number} Die Anzahl der zu verteilenden ATP
+       */
+      function calculateAttributeSum(level) {
+        return 38 + level * 2;
+      }
+
+      /**
+       * Berechnet die ATP aus ATW, Mod und Fokus
+       * Formel: floor((ATW+Mod) / 3) - 2 + Fokus
+       * @param {number} atw - Attributwert
+       * @param {number} mod - Modifikator
+       * @param {number} focus - Fokus-Wert
+       * @returns {number} Die berechneten ATP
+       */
+      function calculateATP(atw, mod, focus) {
+        return Math.floor((atw+mod) / 3) - 2 + focus;
+      }
+
+
+
+      /**
+       * Initialisiert die Attribute-Box mit Eingabefeldern
+       */
+      function initializeAttributes() {
+        // EP-Eingabefelder existieren bereits im HTML, Event Listener hinzufügen
+        const epInput = document.getElementById("ep_hero");
+        
+        if (epInput) {
+          epInput.addEventListener("input", updateAttributes);
         }
 
-        function loadHeroFromPath(path) {
-            fetch(path)
-                .then(response => {
-                    if (!response.ok) throw new Error('Datei nicht gefunden');
-                    return response.json();
-                })
-                .then(hero => {
-                    heroName.value = hero.name;
-                    document.getElementById("has_spells").checked = hero.hasSpells;
-                    document.getElementById("has_liturgy").checked = hero.hasLiturgy;
-                    status.textContent = "Held geladen.";
-                })
-                .catch(error => {
-                    console.error("Fehler beim Laden:", error);
-                    status.textContent = "Laden fehlgeschlagen: " + error.message;
-                });
-        }
-
-        document.getElementById("save_hero").addEventListener("click", async () => {
-            const name = heroName.value.trim();
-            if (!name) {
-                status.textContent = "Bitte einen Heldennamen eingeben.";
-                heroName.focus();
-                return;
-            }
-
-            const hero = {
-                name: name,
-                hasSpells: document.getElementById("has_spells").checked,
-                hasLiturgy: document.getElementById("has_liturgy").checked
-            };
-            const filename = heroFilename(name);
-            const data = new Blob([JSON.stringify(hero, null, 2)], { type: "application/json" });
-            status.textContent = "";
-
-            try {
-                if (typeof window.showSaveFilePicker === "function") {
-                    const handle = await window.showSaveFilePicker({
-                        suggestedName: filename,
-                        types: [{
-                            description: "JSON-Datei",
-                            accept: { "application/json": [".json"] }
-                        }]
-                    });
-                    const writable = await handle.createWritable();
-                    await writable.write(data);
-                    await writable.close();
-                    status.textContent = "Held gespeichert.";
-                } else {
-                    const url = URL.createObjectURL(data);
-                    const link = document.createElement("a");
-                    link.href = url;
-                    link.download = filename;
-                    link.click();
-                    setTimeout(() => URL.revokeObjectURL(url), 1000);
-                    status.textContent = "Download gestartet. Der Speicherort hängt von den Browsereinstellungen ab.";
-                }
-            } catch (error) {
-                if (error.name === "AbortError") {
-                    status.textContent = "Speichern abgebrochen.";
-                } else {
-                    console.error("Held konnte nicht gespeichert werden:", error);
-                    status.textContent = "Speichern fehlgeschlagen. Bitte erneut versuchen.";
-                }
-            }
+        // Initialisiere die Attribut-Zeilen (immer ausführen!)
+        primaryAttributes.forEach((attr, index) => {
+          createAttributeRow(attr, index);
         });
 
-        document.getElementById("load_hero").addEventListener("click", () => {
-            document.getElementById("hero-file").click();
-        });
+        // Jetzt erst aktualisieren, da die Zellen existieren
+        updateAttributes();
+      }
 
-        document.getElementById("hero-file").addEventListener("change", async (event) => {
-            const file = event.target.files[0];
-            if (!file) return;
+      /**
+       * Erstellt eine Zeile für ein Attribut mit allen Eingabefeldern
+       * @param {string} attrName - Name des Attributs (ST, GE, etc.)
+       * @param {number} index - Index der Zeile
+       */
+      function createAttributeRow(attrName, index) {
+        const tbody = document.querySelector("#attribute-table tbody");
+        const row = document.createElement("tr");
 
-            status.textContent = "";
-            try {
-                const text = await file.text();
-                const hero = JSON.parse(text);
-                if (!hero.name || typeof hero.hasSpells !== "boolean" || typeof hero.hasLiturgy !== "boolean") {
-                    throw new Error("Ungültiges Format");
-                }
-                heroName.value = hero.name;
-                document.getElementById("has_spells").checked = hero.hasSpells;
-                document.getElementById("has_liturgy").checked = hero.hasLiturgy;
-                status.textContent = "Held geladen.";
-            } catch (error) {
-                console.error("Fehler beim Laden:", error);
-                status.textContent = "Laden fehlgeschlagen: " + error.message;
-            }
+        // Attribut-Name (z.B. "ST")
+        const nameCell = document.createElement("td");
+        nameCell.textContent = attrName;
+        nameCell.style.fontWeight = "bold";
+        nameCell.style.textAlign = "left";
+        row.appendChild(nameCell);
+
+        // ATW Input (Attributwert)
+        const atwCell = document.createElement("td");
+        const atwInput = document.createElement("input");
+        atwInput.type = "number";
+        atwInput.className = "attribute-atw";
+        atwInput.dataset.attr = attrName;
+        atwInput.placeholder = "ATW";
+        atwInput.min = "0";
+        atwCell.appendChild(atwInput);
+        row.appendChild(atwCell);
+
+        // Mod (berechnet, readonly)
+        const modCell = document.createElement("td");
+        const modInput = document.createElement("input");
+        modInput.type = "number";
+        modInput.className = "attribute-modifier";
+        modInput.dataset.attr = attrName;
+        modInput.placeholder= "0";
+        modCell.appendChild(modInput);
+        row.appendChild(modCell);
+
+        // Fokus Input
+        const focusCell = document.createElement("td");
+        const focusInput = document.createElement("input");
+        focusInput.type = "number";
+        focusInput.className = "attribute-focus";
+        focusInput.dataset.attr = attrName;
+        focusInput.placeholder = "0";
+        focusInput.min = "0";
+        focusCell.appendChild(focusInput);
+        row.appendChild(focusCell);
+
+        // ATP (berechnet, readonly)
+        const atpCell = document.createElement("td");
+        atpCell.className = "attribute-atp";
+        atpCell.textContent = "0";
+        atpCell.dataset.attr = attrName;
+        row.appendChild(atpCell);
+
+        tbody.appendChild(row);
+      }
+
+      /**
+       * Aktualisiert alle Attribute basierend auf den EP-Wert
+       */
+      function updateAttributes() {
+        const epHero = parseInt(document.getElementById("ep_hero").value) || 0;
+
+        const infoBox = document.getElementById("attribute-info");
+        infoBox.style.display = "block";
+
+        // Berechne Level und Rank
+        const level = calculateLevel(epHero);
+        const rankData = calculateRank(level);
+        const atw_sum_max = calculateAttributeSum(level);
+        const atw_max = calculateAttributeMax(epHero);
+
+        // Zeige Info-Box mit Berechnungen
+        infoBox.innerHTML = `
+                <strong>Stufe:</strong> ${level} (Rang: ${rankData.roman} - ${rankData.title})<br>
+                <strong>Max. ATW-Summe:</strong> ${atw_sum_max}<br>
+                <strong>Max. ATW-Wert:</strong> ${atw_max}<br>
+            `;
+
+        // Aktualisiere ATP Anzeige
+        primaryAttributes.forEach((attr) => {
+          const atwInput = document.querySelector(`input[data-attr="${attr}"]`);
+          const modInput = document.querySelector(
+            `input[data-attr="${attr}"].attribute-modifier`,
+          );
+          const focusInput = document.querySelector(
+            `input[data-attr="${attr}"].attribute-focus`,
+          );
+          const atpCell = document.querySelector(
+            `td[data-attr="${attr}"].attribute-atp`,
+          );
+
+          // Alle 3 Eingabewerte lesen und in Zahlen umwandeln
+          const atw = parseInt(atwInput.value) || 0;
+          const mod = parseInt(modInput.value) || 0;
+          const focus = parseInt(focusInput.value) || 0;
+          
+          // ATP berechnen
+          const atp = calculateATP(atw, mod, focus);
+
+          // Aktualisiere ATP Anzeige
+          atpCell.textContent = atp;
         });
+      }
+
+      // Initialisiere Attribute beim Laden der Seite
+      initializeAttributes();
     </script>
-</body>
+  </body>
 </html>
