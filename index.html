@@ -25,11 +25,11 @@
         --infofarbe: rgba(175, 225, 250, 1);
         --infofarbe_schrift: rgba(75, 125, 150, 1);
 
-        --warnfarbe: rgba(180, 80, 80, 0.8);
-        --warnfarbe_schrift: rgba(255, 255, 255, 1);
+        --warnfarbe: rgba(255, 200, 200, 1);
+        --warnfarbe_schrift: rgba(175, 50, 50, 1);
 
-        --erfolgfarbe: rgba(75, 125, 100, 0.8);
-        --erfolgfarbe_schrift: rgba(255, 255, 255, 1);
+        --erfolgfarbe: rgba(200, 255, 200, 1);
+        --erfolgfarbe_schrift: rgba(50, 100, 50, 1);
 
         /* Spacing */
         --spacing-xs: 2px;
@@ -73,7 +73,14 @@
         font-weight: bold;
       }
 
-      /* Toolbar */
+      /* Allgemeines Styling */
+      .warnschrift {
+        background-color: var(--warnfarbe) !important;
+        color: var(--warnfarbe_schrift);
+        font-weight: bold;
+      }
+
+      /* Header - Toolbar */
       .toolbar {
         display: flex;
         align-items: center;
@@ -114,7 +121,7 @@
         outline-offset: 2px;
       }
 
-      /* EP-Eingabefelder */
+      /*Header - EP-Eingabefelder */
       #ep_hero,
       .ep_cost,
       .ep_rest {
@@ -144,7 +151,7 @@
         color: var(--erfolgfarbe_schrift);
       }
 
-      /* #Main Grid Layout */
+      /* Main Grid Layout */
       main {
         display: grid;
         grid-template-rows: auto auto auto;
@@ -604,20 +611,27 @@
           atw_sum += (parseInt(atwInput.value) || 0);
 
           if (atw > atw_max){
-            if (!over_atw_max) over_atw_max = [];
             over_atw_max.push(attr);
           }
-          const over_max_text = over_atw_max.length > 0
-           ? `<br><em>Überschritten: ${over_atw_max.join(", ")}</em>`
-           :``;
-        
+
+          atwInput.closest("tr").classList.toggle(
+            "warnschrift",
+            atw > atw_max,
+          );
+        });
+
+        const over_max_text = over_atw_max.length > 0
+          ? `<br><em>Überschritten: ${over_atw_max.join(", ")}</em>`
+          : "";
+        const atw_sum_class =
+          atw_sum > atw_sum_max ? "warnschrift" : "";
+
         // Aktualisiere Infobox
         infoBox.innerHTML = `
                 <strong>Stufe:</strong> ${level} (Rang: ${rankData.roman} - ${rankData.title})<br>
-                <strong>ATW-Summe:</strong> ${atw_sum} / ${atw_sum_max}<br>
+                <span class="${atw_sum_class}"><strong>ATW-Summe:</strong> ${atw_sum} / ${atw_sum_max}</span><br>
                 <strong>ATW-Max:</strong> ${atw_max} ${over_max_text}<br>
             `;
-        });        
       }
 
       /* ==========================================================================
