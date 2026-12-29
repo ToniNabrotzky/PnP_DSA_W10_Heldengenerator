@@ -556,14 +556,16 @@
       }
 
       function updateAttributes() {
+        // Verwalte EP-Berechnung
         const epHeroExpression = document.getElementById("ep_hero").value;
         const epHero = evaluateExpression(epHeroExpression) || 0;
         const epCost = parseInt(document.querySelector(".ep_cost").textContent) || 0;
         const epRest = epHero - epCost;
 
         document.querySelector(".ep_cost").textContent = epCost;
-        document.querySelector(".ep_rest").textContent = epRest;
-
+        document.querySelector(".ep_rest").textContent = epRest;     
+        
+        // Erstelle Infobox
         const infoBox = document.getElementById("attribute-info");
 
         infoBox.style.display = "block";
@@ -573,14 +575,14 @@
         const atw_sum_max = calculateAttributeSum(level);
         const atw_max = calculateAttributeMax(epHero);
 
-        infoBox.innerHTML = `
-                <strong>Stufe:</strong> ${level} (Rang: ${rankData.roman} - ${rankData.title})<br>
-                <strong>Max. ATW-Summe:</strong> ${atw_sum_max}<br>
-                <strong>Max. ATW-Wert:</strong> ${atw_max}<br>
-            `;
-
+        
+        // Aktualisiere ATW-Tabelle
+        let atw_sum = 0;
+        let over_atw_max = [];
         primaryAttributes.forEach((attr) => {
-          const atwInput = document.querySelector(`input[data-attr="${attr}"]`);
+          const atwInput = document.querySelector(
+            `input[data-attr="${attr}"]`
+          );
           const modInput = document.querySelector(
             `input[data-attr="${attr}"].attribute-modifier`,
           );
@@ -590,14 +592,32 @@
           const atpCell = document.querySelector(
             `td[data-attr="${attr}"].attribute-atp`,
           );
-
+          
           const atw = parseInt(atwInput.value) || 0;
           const mod = parseInt(modInput.value) || 0;
           const focus = parseInt(focusInput.value) || 0;
           const atp = calculateATP(atw, mod, focus);
 
           atpCell.textContent = atp;
-        });
+
+          // Validierung für Infobox
+          atw_sum += (parseInt(atwInput.value) || 0);
+
+          if (atw > atw_max){
+            if (!over_atw_max) over_atw_max = [];
+            over_atw_max.push(attr);
+          }
+          const over_max_text = over_atw_max.length > 0
+           ? `<br><em>Überschritten: ${over_atw_max.join(", ")}</em>`
+           :``;
+        
+        // Aktualisiere Infobox
+        infoBox.innerHTML = `
+                <strong>Stufe:</strong> ${level} (Rang: ${rankData.roman} - ${rankData.title})<br>
+                <strong>ATW-Summe:</strong> ${atw_sum} / ${atw_sum_max}<br>
+                <strong>ATW-Max:</strong> ${atw_max} ${over_max_text}<br>
+            `;
+        });        
       }
 
       /* ==========================================================================
