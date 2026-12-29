@@ -254,11 +254,15 @@
         background-color: var(--boxenfarbe_rahmen);
       }
 
+      .attribute-table td {
+        font-size: var(--font-size-base);
+      }
+
       .attribute-atw,
       .attribute-modifier,
       .attribute-focus {
         width: 50px;
-        height: 25px;
+        height: 20px;
         padding: 2px;
         text-align: center;
         border: 1px solid var(--boxenfarbe_rahmen);
@@ -319,7 +323,7 @@
         <label for="ep_hero">EP:</label>
         <input
           id="ep_hero"
-          placeholder="300+40-15"
+          placeholder="z.B. 300+(40-15)"
           aria-label="Helden-Erfahrungspunkte"
         />
         <label>Kosten:</label>
@@ -532,8 +536,34 @@
       /**
        * Aktualisiert die Stufenübersicht und die ATP-Werte der Tabelle.
        */
+      /**
+       * Berechnet einen mathematischen Ausdruck (z.B. "300+40-15" oder "(300+40)-15") und gibt den numerischen Wert zurück.
+       */
+      function evaluateExpression(expression) {
+        if (!expression || typeof expression !== "string") return 0;
+
+        try {
+          // Entferne nicht-mathematische Zeichen (außer +, -, *, /, (, ), ., Raum)
+          const safeExpression = expression.replace(/[^0-9+\-().\s*\/]/g, "");
+
+          // Verwende Function-Wrapping statt eval() für bessere Sicherheit
+          const result = new Function("return " + safeExpression)();
+          return Number.isInteger(result) ? result : Math.round(result);
+        } catch (error) {
+          console.error("Fehler bei der Auswertung des Ausdrucks:", error);
+          return parseInt(expression) || 0;
+        }
+      }
+
       function updateAttributes() {
-        const epHero = parseInt(document.getElementById("ep_hero").value) || 0;
+        const epHeroExpression = document.getElementById("ep_hero").value;
+        const epHero = evaluateExpression(epHeroExpression) || 0;
+        const epCost = parseInt(document.querySelector(".ep_cost").textContent) || 0;
+        const epRest = epHero - epCost;
+
+        document.querySelector(".ep_cost").textContent = epCost;
+        document.querySelector(".ep_rest").textContent = epRest;
+
         const infoBox = document.getElementById("attribute-info");
 
         infoBox.style.display = "block";
