@@ -579,13 +579,15 @@
 
         const level = calculateLevel(epHero);
         const rankData = calculateRank(level);
-        const atw_sum_max = calculateAttributeSum(level);
-        const atw_max = calculateAttributeMax(epHero);
+        const atw_sum_max = calculateAttributeSumMax(level);
+        const atw_max = calculateAttributeValueMax(level);
+        const focus_sum_max = calculateFocusSumMax(level);
 
         
         // Aktualisiere ATW-Tabelle
         let atw_sum = 0;
         let over_atw_max = [];
+        let focus_sum = 0;
         primaryAttributes.forEach((attr) => {
           const atwInput = document.querySelector(
             `input[data-attr="${attr}"]`
@@ -607,8 +609,8 @@
 
           atpCell.textContent = atp;
 
-          // Validierung für Infobox
-          atw_sum += (parseInt(atwInput.value) || 0);
+          // Validierung für ATW
+          atw_sum += (atw || 0);
 
           if (atw > atw_max){
             over_atw_max.push(attr);
@@ -618,6 +620,9 @@
             "warnschrift",
             atw > atw_max,
           );
+
+          // Validierung für Fokus
+          focus_sum += (focus || 0);
         });
 
         const over_max_text = over_atw_max.length > 0
@@ -625,12 +630,15 @@
           : "";
         const atw_sum_class =
           atw_sum > atw_sum_max ? "warnschrift" : "";
+        const focus_sum_class =
+          focus_sum > focus_sum_max ? "warnschrift" : "";
 
         // Aktualisiere Infobox
         infoBox.innerHTML = `
                 <strong>Stufe:</strong> ${level} (Rang: ${rankData.roman} - ${rankData.title})<br>
                 <span class="${atw_sum_class}"><strong>ATW-Summe:</strong> ${atw_sum} / ${atw_sum_max}</span><br>
-                <strong>ATW-Max:</strong> ${atw_max} ${over_max_text}<br>
+                <strong>ATW-Max:</strong> ${atw_max}${over_max_text}<br>
+                <span class="${focus_sum_class}"><strong>Fokus-Summe:</strong> ${focus_sum} / ${focus_sum_max}</span><br>
             `;
       }
 
@@ -845,9 +853,7 @@
        * @param {number} ep - Erfahrungspunkte (wird in Level umgewandelt)
        * @returns {number} Das Max-Attribut-Wert (10-26)
        */
-      function calculateAttributeMax(ep) {
-        const level = calculateLevel(ep);
-
+      function calculateAttributeValueMax(level) {
         // ATW-Maximum basierend auf Stufe
         const maxValues = [
           { min: 1, max: 5, value: 10 },
@@ -873,13 +879,23 @@
       }
 
       /**
+       * Berechnet das Maximum der verfügbaren Fokuspunkte.
+       * Formel: Grad + 1 (Grad = Level)
+       * @param {number} ep - Erfahrungspunkte (wird in Level umgewandelt)
+       * @returns {number} Das Maximum an Fokuspunkten
+       */
+      function calculateFocusSumMax(level) {
+        return level + 1;
+      }
+
+      /**
        * Berechnet die Anzahl der zu verteilenden Attributspunkte (ATP-Summe)
        * Stufe 1: 40 ATP, jede weitere Stufe +2 ATP
        * Formel: 40 + (Level - 1) * 2 = 38 + Level * 2
        * @param {number} ep - Erfahrungspunkte (wird in Level umgewandelt)
        * @returns {number} Die Anzahl der zu verteilenden ATP
        */
-      function calculateAttributeSum(level) {
+      function calculateAttributeSumMax(level) {
         return 38 + level * 2;
       }
 
