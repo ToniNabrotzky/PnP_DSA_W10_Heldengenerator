@@ -235,7 +235,7 @@
         border: 2px dashed var(--boxenfarbe_rahmen);
       }
 
-      /* Attribute-Box Styles */
+      /* Attribute-Tabelle */
       .attribute-info {
         font-size: var(--font-size-base);
         margin-bottom: var(--spacing-sm);
@@ -245,14 +245,16 @@
       }
 
       .attribute-table {
-        width: 100%;
+        /* width=auto -> Spaltenbreite passt sich automatisch an erforderlichen Inhalt an */
+        width: auto; 
         border-collapse: collapse;
         margin-top: var(--spacing-sm);
+        font-size: var(--font-size-base);
       }
 
       .attribute-table th,
       .attribute-table td {
-        padding: var(--spacing-xs) var(--spacing-sm);
+        padding: var(--spacing-xs) var(--spacing-xs);
         text-align: center;
         border: 1px solid var(--boxenfarbe_rahmen);
       }
@@ -261,19 +263,62 @@
         background-color: var(--boxenfarbe_rahmen);
       }
 
-      .attribute-table td {
-        font-size: var(--font-size-base);
-      }
-
-      .attribute-atw,
-      .attribute-modifier,
-      .attribute-focus {
-        width: 50px;
-        height: 20px;
+      .attribute-number-input {
+        width: 100%;
+        height: 100%;
         padding: 2px;
         text-align: center;
         border: 1px solid var(--boxenfarbe_rahmen);
         border-radius: var(--radius-sm);
+      }
+
+      .attribute-number-control {
+        --input-width: 40px;
+        --button-width: 20px;
+        --control-height: 28px;
+        display: grid;
+        grid-template-columns:
+          var(--input-width)
+          var(--button-width);
+        grid-template-rows:
+          calc(var(--control-height) / 2)
+          calc(var(--control-height) / 2);
+        width: fit-content;
+        margin: 0 auto;
+      }
+
+      .attribute-number-control .attribute-number-input {
+        grid-row: 1 / 3;
+        border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+      }
+
+      .attribute-number-control button {
+        padding: 0;
+        border: 1px solid var(--boxenfarbe_rahmen);
+        background-color: var(--boxenfarbe);
+        color: var(--boxenfarbe_schrift);
+        font-size: 11px;
+        line-height: 10px;
+        cursor: pointer;
+      }
+
+      .attribute-number-control .number-increase {
+        border-bottom: 0;
+        border-radius: 0 var(--radius-sm) 0 0;
+      }
+
+      .attribute-number-control .number-decrease {
+        border-radius: 0 0 var(--radius-sm) 0;
+      }
+
+      .attribute-number-control input[type="number"] {
+        appearance: textfield;
+      }
+
+      .attribute-number-control input[type="number"]::-webkit-inner-spin-button,
+      .attribute-number-control input[type="number"]::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
       }
 
       /* Scrollbar styling */
@@ -474,6 +519,113 @@
       }
 
       /* ==========================================================================
+         Event-Listener
+         ========================================================================== */
+
+      /**
+       * Registriert alle vorhandenen Event-Listener.
+       * Dynamisch ergänzte Bereiche werden zukünftig ebenfalls hier eingebunden.
+       */
+      function registerEventListeners() {
+        document
+          .getElementById("ep_hero")
+          .addEventListener("input", updateAttributes);
+
+        document
+          .getElementById("attribute-table")
+          .addEventListener("input", updateAttributes);
+
+        document
+          .getElementById("save_hero")
+          .addEventListener("click", async () => {
+            const name = heroName.value.trim();
+            if (!name) {
+              status.textContent = "Bitte einen Heldennamen eingeben.";
+              heroName.focus();
+              return;
+            }
+
+            const hero = {
+              name: name,
+              hasSpells: document.getElementById("has_spells").checked,
+              hasLiturgy: document.getElementById("has_liturgy").checked,
+            };
+            const filename = heroFilename(name);
+            const data = new Blob([JSON.stringify(hero, null, 2)], {
+              type: "application/json",
+            });
+            status.textContent = "";
+
+            try {
+              if (typeof window.showSaveFilePicker === "function") {
+                const handle = await window.showSaveFilePicker({
+                  suggestedName: filename,
+                  types: [
+                    {
+                      description: "JSON-Datei",
+                      accept: { "application/json": [".json"] },
+                    },
+                  ],
+                });
+                const writable = await handle.createWritable();
+                await writable.write(data);
+                await writable.close();
+                status.textContent = "Held gespeichert.";
+              } else {
+                const url = URL.createObjectURL(data);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = filename;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                status.textContent =
+                  "Download gestartet. Der Speicherort hängt von den Browsereinstellungen ab.";
+              }
+            } catch (error) {
+              if (error.name === "AbortError") {
+                status.textContent = "Speichern abgebrochen.";
+              } else {
+                console.error("Held konnte nicht gespeichert werden:", error);
+                status.textContent =
+                  "Speichern fehlgeschlagen. Bitte erneut versuchen.";
+              }
+            }
+          });
+
+        document.getElementById("load_hero").addEventListener("click", () => {
+          document.getElementById("hero-file").click();
+        });
+
+        document
+          .getElementById("hero-file")
+          .addEventListener("change", async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            status.textContent = "";
+            try {
+              const text = await file.text();
+              const hero = JSON.parse(text);
+              if (
+                !hero.name ||
+                typeof hero.hasSpells !== "boolean" ||
+                typeof hero.hasLiturgy !== "boolean"
+              ) {
+                throw new Error("Ungültiges Format");
+              }
+              heroName.value = hero.name;
+              document.getElementById("has_spells").checked = hero.hasSpells;
+              document.getElementById("has_liturgy").checked = hero.hasLiturgy;
+              updateAttributes();
+              status.textContent = "Held geladen.";
+            } catch (error) {
+              console.error("Fehler beim Laden:", error);
+              status.textContent = "Laden fehlgeschlagen: " + error.message;
+            }
+          });
+      }
+
+      /* ==========================================================================
          Attribute
          ========================================================================== */
 
@@ -486,6 +638,69 @@
         });
 
         updateAttributes();
+      }
+
+      /**
+       * Erstellt eine Zahleneingabe mit vertikalen Schritt-Buttons.
+       * @param {{longName: string, shortName: string}} attribute
+       * @param {string} fieldName
+       * @param {string} className
+       * @param {string} placeholder
+       * @param {string|null} minimum
+       * @returns {HTMLInputElement}
+       */
+      function createNumberControl(
+        attribute,
+        fieldName,
+        className,
+        placeholder,
+        minimum = null,
+      ) {
+        const displayName = `${attribute.longName} (${attribute.shortName})`;
+        const input = document.createElement("input");
+        input.type = "number";
+        input.className = `attribute-number-input ${className}`;
+        input.dataset.attr = attribute.shortName;
+        input.placeholder = placeholder;
+        input.step = "1";
+        if (minimum !== null) input.min = minimum;
+
+        const control = document.createElement("div");
+        control.className = "attribute-number-control";
+        control.appendChild(input);
+
+        const increaseButton = document.createElement("button");
+        increaseButton.type = "button";
+        increaseButton.className = "number-increase";
+        increaseButton.textContent = "+";
+        increaseButton.setAttribute(
+          "aria-label",
+          `${displayName}: ${fieldName} erhöhen`,
+        );
+        control.appendChild(increaseButton);
+
+        const decreaseButton = document.createElement("button");
+        decreaseButton.type = "button";
+        decreaseButton.className = "number-decrease";
+        decreaseButton.textContent = "−";
+        decreaseButton.setAttribute(
+          "aria-label",
+          `${displayName}: ${fieldName} verringern`,
+        );
+        control.appendChild(decreaseButton);
+
+        [increaseButton, decreaseButton].forEach((button) => {
+          button.addEventListener("click", () => {
+            if (button === increaseButton) {
+              input.stepUp();
+            } else {
+              input.stepDown();
+            }
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          });
+        });
+
+        return input;
       }
 
       /**
@@ -504,32 +719,35 @@
         row.appendChild(nameCell);
 
         const atwCell = document.createElement("td");
-        const atwInput = document.createElement("input");
-        atwInput.type = "number";
-        atwInput.className = "attribute-atw";
-        atwInput.dataset.attr = attribute.shortName;
-        atwInput.placeholder = "ATW";
-        atwInput.min = "0";
-        atwCell.appendChild(atwInput);
+        const atwInput = createNumberControl(
+          attribute,
+          "ATW",
+          "attribute-atw",
+          "ATW",
+          "0",
+        );
+        atwCell.appendChild(atwInput.parentElement);
         row.appendChild(atwCell);
 
         const modCell = document.createElement("td");
-        const modInput = document.createElement("input");
-        modInput.type = "number";
-        modInput.className = "attribute-modifier";
-        modInput.dataset.attr = attribute.shortName;
-        modInput.placeholder = "0";
-        modCell.appendChild(modInput);
+        const modInput = createNumberControl(
+          attribute,
+          "Modifikator",
+          "attribute-modifier",
+          "0",
+        );
+        modCell.appendChild(modInput.parentElement);
         row.appendChild(modCell);
 
         const focusCell = document.createElement("td");
-        const focusInput = document.createElement("input");
-        focusInput.type = "number";
-        focusInput.className = "attribute-focus";
-        focusInput.dataset.attr = attribute.shortName;
-        focusInput.placeholder = "0";
-        focusInput.min = "0";
-        focusCell.appendChild(focusInput);
+        const focusInput = createNumberControl(
+          attribute,
+          "Fokus",
+          "attribute-focus",
+          "0",
+          "0",
+        );
+        focusCell.appendChild(focusInput.parentElement);
         row.appendChild(focusCell);
 
         const atpCell = document.createElement("td");
@@ -644,114 +862,7 @@
                 <span class="${atw_sum_class}"><strong>ATW-Summe:</strong> ${atw_sum} / ${atw_sum_max}</span><br>
                 <span class="${focus_sum_class}"><strong>Fokus-Summe:</strong> ${focus_sum} / ${focus_sum_max}</span><br>
             `;
-      }
-
-      /* ==========================================================================
-         Event-Listener
-         ========================================================================== */
-
-      /**
-       * Registriert alle vorhandenen Event-Listener.
-       * Dynamisch ergänzte Bereiche werden zukünftig ebenfalls hier eingebunden.
-       */
-      function registerEventListeners() {
-        document
-          .getElementById("ep_hero")
-          .addEventListener("input", updateAttributes);
-
-        document
-          .getElementById("attribute-table")
-          .addEventListener("input", updateAttributes);
-
-        document
-          .getElementById("save_hero")
-          .addEventListener("click", async () => {
-            const name = heroName.value.trim();
-            if (!name) {
-              status.textContent = "Bitte einen Heldennamen eingeben.";
-              heroName.focus();
-              return;
-            }
-
-            const hero = {
-              name: name,
-              hasSpells: document.getElementById("has_spells").checked,
-              hasLiturgy: document.getElementById("has_liturgy").checked,
-            };
-            const filename = heroFilename(name);
-            const data = new Blob([JSON.stringify(hero, null, 2)], {
-              type: "application/json",
-            });
-            status.textContent = "";
-
-            try {
-              if (typeof window.showSaveFilePicker === "function") {
-                const handle = await window.showSaveFilePicker({
-                  suggestedName: filename,
-                  types: [
-                    {
-                      description: "JSON-Datei",
-                      accept: { "application/json": [".json"] },
-                    },
-                  ],
-                });
-                const writable = await handle.createWritable();
-                await writable.write(data);
-                await writable.close();
-                status.textContent = "Held gespeichert.";
-              } else {
-                const url = URL.createObjectURL(data);
-                const link = document.createElement("a");
-                link.href = url;
-                link.download = filename;
-                link.click();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                status.textContent =
-                  "Download gestartet. Der Speicherort hängt von den Browsereinstellungen ab.";
-              }
-            } catch (error) {
-              if (error.name === "AbortError") {
-                status.textContent = "Speichern abgebrochen.";
-              } else {
-                console.error("Held konnte nicht gespeichert werden:", error);
-                status.textContent =
-                  "Speichern fehlgeschlagen. Bitte erneut versuchen.";
-              }
-            }
-          });
-
-        document.getElementById("load_hero").addEventListener("click", () => {
-          document.getElementById("hero-file").click();
-        });
-
-        document
-          .getElementById("hero-file")
-          .addEventListener("change", async (event) => {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            status.textContent = "";
-            try {
-              const text = await file.text();
-              const hero = JSON.parse(text);
-              if (
-                !hero.name ||
-                typeof hero.hasSpells !== "boolean" ||
-                typeof hero.hasLiturgy !== "boolean"
-              ) {
-                throw new Error("Ungültiges Format");
-              }
-              heroName.value = hero.name;
-              document.getElementById("has_spells").checked = hero.hasSpells;
-              document.getElementById("has_liturgy").checked = hero.hasLiturgy;
-              updateAttributes();
-              status.textContent = "Held geladen.";
-            } catch (error) {
-              console.error("Fehler beim Laden:", error);
-              status.textContent = "Laden fehlgeschlagen: " + error.message;
-            }
-          });
-      }
+      }      
 
       /* ==========================================================================
          Speichern und Laden
