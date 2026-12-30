@@ -448,12 +448,12 @@
          ========================================================================== */
 
       const primaryAttributes = [
-        "Stärke (ST)",
-        "Geschick (GE)",
-        "Konstitution (KO)",
-        "Intelligenz (IQ)",
-        "Willenskraft (WK)",
-        "Wahrnehmung (WA)",
+        { longName: "Stärke", shortName: "ST" },
+        { longName: "Geschick", shortName: "GE" },
+        { longName: "Konstitution", shortName: "KO" },
+        { longName: "Intelligenz", shortName: "IQ" },
+        { longName: "Willenskraft", shortName: "WK" },
+        { longName: "Wahrnehmung", shortName: "WA" },
       ];
 
       const heroName = document.getElementById("hero_name");
@@ -490,14 +490,15 @@
 
       /**
        * Erstellt eine Attributzeile mit ATW-, Modifikator-, Fokus- und ATP-Feldern.
-       * @param {string} attrName - Anzeigename und Kurzzeichen des Attributs
+       * @param {{longName: string, shortName: string}} attribute - Attributdaten
        */
-      function createAttributeRow(attrName) {
+      function createAttributeRow(attribute) {
         const tbody = document.querySelector("#attribute-table tbody");
         const row = document.createElement("tr");
+        const displayName = `${attribute.longName} (${attribute.shortName})`;
 
         const nameCell = document.createElement("td");
-        nameCell.textContent = attrName;
+        nameCell.textContent = displayName;
         nameCell.style.fontWeight = "bold";
         nameCell.style.textAlign = "left";
         row.appendChild(nameCell);
@@ -506,7 +507,7 @@
         const atwInput = document.createElement("input");
         atwInput.type = "number";
         atwInput.className = "attribute-atw";
-        atwInput.dataset.attr = attrName;
+        atwInput.dataset.attr = attribute.shortName;
         atwInput.placeholder = "ATW";
         atwInput.min = "0";
         atwCell.appendChild(atwInput);
@@ -516,7 +517,7 @@
         const modInput = document.createElement("input");
         modInput.type = "number";
         modInput.className = "attribute-modifier";
-        modInput.dataset.attr = attrName;
+        modInput.dataset.attr = attribute.shortName;
         modInput.placeholder = "0";
         modCell.appendChild(modInput);
         row.appendChild(modCell);
@@ -525,7 +526,7 @@
         const focusInput = document.createElement("input");
         focusInput.type = "number";
         focusInput.className = "attribute-focus";
-        focusInput.dataset.attr = attrName;
+        focusInput.dataset.attr = attribute.shortName;
         focusInput.placeholder = "0";
         focusInput.min = "0";
         focusCell.appendChild(focusInput);
@@ -534,7 +535,7 @@
         const atpCell = document.createElement("td");
         atpCell.className = "attribute-atp";
         atpCell.textContent = "0";
-        atpCell.dataset.attr = attrName;
+        atpCell.dataset.attr = attribute.shortName;
         row.appendChild(atpCell);
 
         tbody.appendChild(row);
@@ -588,18 +589,21 @@
         let atw_sum = 0;
         let over_atw_max = [];
         let focus_sum = 0;
-        primaryAttributes.forEach((attr) => {
+        primaryAttributes.forEach((attribute) => {
+          const attrName = attribute.shortName;
+          const displayName =
+            `${attribute.longName} (${attribute.shortName})`;
           const atwInput = document.querySelector(
-            `input[data-attr="${attr}"]`
+            `input[data-attr="${attrName}"]`
           );
           const modInput = document.querySelector(
-            `input[data-attr="${attr}"].attribute-modifier`,
+            `input[data-attr="${attrName}"].attribute-modifier`,
           );
           const focusInput = document.querySelector(
-            `input[data-attr="${attr}"].attribute-focus`,
+            `input[data-attr="${attrName}"].attribute-focus`,
           );
           const atpCell = document.querySelector(
-            `td[data-attr="${attr}"].attribute-atp`,
+            `td[data-attr="${attrName}"].attribute-atp`,
           );
           
           const atw = parseInt(atwInput.value) || 0;
@@ -613,7 +617,7 @@
           atw_sum += (atw || 0);
 
           if (atw > atw_max){
-            over_atw_max.push(attr);
+            over_atw_max.push(displayName);
           }
 
           atwInput.closest("tr").classList.toggle(
@@ -636,8 +640,8 @@
         // Aktualisiere Infobox
         infoBox.innerHTML = `
                 <strong>Stufe:</strong> ${level} (Rang: ${rankData.roman} - ${rankData.title})<br>
-                <span class="${atw_sum_class}"><strong>ATW-Summe:</strong> ${atw_sum} / ${atw_sum_max}</span><br>
                 <strong>ATW-Max:</strong> ${atw_max}${over_max_text}<br>
+                <span class="${atw_sum_class}"><strong>ATW-Summe:</strong> ${atw_sum} / ${atw_sum_max}</span><br>
                 <span class="${focus_sum_class}"><strong>Fokus-Summe:</strong> ${focus_sum} / ${focus_sum_max}</span><br>
             `;
       }
