@@ -45,6 +45,12 @@
         /* Border Radius */
         --radius-sm: 2px;
         --radius-md: 4px;
+
+        /* Mindestbreiten der Attributbox */
+        --level-info-min-width: 180px;
+        --secondary-info-min-width: 400px;
+        --attribute-table-min-width: 440px;
+        --damage-info-min-width: 140px;
       }
 
       * {
@@ -238,12 +244,15 @@
       /* Attribute-Box (Infoboxen) */
       .attribute-info-row {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns:
+          minmax(var(--level-info-min-width), max-content)
+          minmax(var(--secondary-info-min-width), max-content);
+        justify-content: start;
         gap: var(--spacing-sm);
       }
 
-      .attribute-info,
-      .secondary-info {
+      .attr-level-info,
+      .attr-secondary-info {
         font-size: var(--font-size-base);
         margin-bottom: var(--spacing-sm);
         padding: var(--spacing-xs);
@@ -251,38 +260,78 @@
         border-radius: var(--radius-sm);
       }
 
-      .secondary-info-grid {
-        display: grid;
-        grid-template-columns: auto minmax(45px, 1fr) auto;
-        gap: var(--spacing-xs) var(--spacing-sm);
-        align-items: center;
+      .attr-level-info {
+        min-width: var(--level-info-min-width);
+        padding: var(--spacing-sm);
+        border: 1px solid var(--boxenfarbe_rahmen);
       }
 
-      .secondary-info-grid input,
-      .secondary-info-grid output {
+      .level-info-title {
+        margin-bottom: var(--spacing-xs);
+        font-weight: bold;
+        border-bottom: 1px solid var(--boxenfarbe_rahmen);
+      }
+
+      .attr-secondary-info {
+        min-width: var(--secondary-info-min-width);
+      }
+
+      .attr-secondary-info-grid {
+        display: grid;
+        grid-template-columns: repeat(8, max-content);
+        gap: 0;
+        align-items: center;
+        border-top: 1px solid var(--boxenfarbe_rahmen);
+        border-left: 1px solid var(--boxenfarbe_rahmen);
+      }
+
+      .attr-secondary-info-grid > * {
+        height: 100%;
+        padding: var(--spacing-xs) var(--spacing-sm);
+        border-right: 1px solid var(--boxenfarbe_rahmen);
+        border-bottom: 1px solid var(--boxenfarbe_rahmen);
+      }
+
+      .attr-secondary-info-grid > label,
+      .attr-secondary-info-grid > .secondary-value {
+        min-width: 34px;
+        font-weight: bold;
+      }
+
+      .attr-secondary-info-grid input,
+      .attr-secondary-info-grid output {
         min-width: 0;
         width: 100%;
       }
 
-      .secondary-info-grid input {
+      .attr-secondary-info-grid input {
         padding: 2px;
         border: 1px solid var(--boxenfarbe_rahmen);
         border-radius: var(--radius-sm);
         text-align: center;
       }
 
-      .secondary-info-grid output {
-        white-space: nowrap;
+      .attr-secondary-info-grid > .attribute-number-control {
+        display: grid;
+        align-items: stretch;
+        height: auto;
       }
 
-      .secondary-damage {
-        grid-column: 2 / 4;
+      .attr-secondary-info-grid output {
+        min-width: 30px;
+        white-space: nowrap;
+        font-weight: bold;
+        text-align: center;
+      }
+
+      .secondary-lp-thresholds {
+        grid-column: 5 / 9;
       }
 
       /* Attribute-Box (ATW-Tabelle) */
       .attribute-table {
-        /* width=auto -> Spaltenbreite passt sich automatisch an erforderlichen Inhalt an */
-        width: auto; 
+        min-width: var(--attribute-table-min-width);
+        width: auto;
         border-collapse: collapse;
         margin-top: var(--spacing-sm);
         font-size: var(--font-size-base);
@@ -297,6 +346,54 @@
 
       .attribute-table th {
         background-color: var(--boxenfarbe_rahmen);
+      }
+
+      .attribute-data-row {
+        display: grid;
+        grid-template-columns:
+          minmax(var(--attribute-table-min-width), max-content)
+          minmax(var(--damage-info-min-width), max-content);
+        justify-content: start;
+        align-items: start;
+        gap: var(--spacing-sm);
+        margin-top: var(--spacing-sm);
+      }
+
+      .damage-info {
+        min-width: var(--damage-info-min-width);
+        width: fit-content;
+        padding: var(--spacing-sm);
+        background-color: var(--boxenfarbe);
+        border: 1px solid var(--boxenfarbe_rahmen);
+        border-radius: var(--radius-sm);
+        font-size: var(--font-size-base);
+      }
+
+      .damage-info-title {
+        margin-bottom: var(--spacing-xs);
+        font-weight: bold;
+        border-bottom: 1px solid var(--boxenfarbe_rahmen);
+      }
+
+      .damage-info-row {
+        display: grid;
+        grid-template-columns: max-content 60px;
+        gap: var(--spacing-xs) var(--spacing-sm);
+        align-items: center;
+        margin-top: var(--spacing-xs);
+      }
+
+      .damage-info-row label {
+        font-weight: bold;
+      }
+
+      .damage-info-row input {
+        min-width: 0;
+        width: 60px;
+        padding: 2px;
+        border: 1px solid var(--boxenfarbe_rahmen);
+        border-radius: var(--radius-sm);
+        text-align: center;
       }
 
       .attribute-number-input {
@@ -429,76 +526,68 @@
           <div class="box-title">Attribute</div>
 
           <div class="attribute-info-row">
-            <div id="attribute-info" class="attribute-info">
-              <!-- Wird dynamisch gefüllt -->
+            <div class="attr-level-info">
+              <div class="level-info-title">Level</div>
+              <div id="attr-level-info">
+                <!-- Wird dynamisch gefüllt -->
+              </div>
             </div>
 
-            <div id="secondary-info" class="secondary-info">
-              <div class="secondary-info-grid">
+            <div id="attr-secondary-info" class="attr-secondary-info">
+              <div class="attr-secondary-info-grid">
                 <label for="hero-schips">Schips</label>
                 <input type="number" id="hero-schips" value="3" min="0" step="1">
-                <span></span>
+                <span class="secondary-value">GS</span>
+                <output id="secondary-gs">0</output>
+                <input type="number" id="secondary-gs-mod" value="0" step="1" aria-label="GS-Modifikator">
+                <span class="secondary-value">MR</span>
+                <output id="secondary-mr">0</output>
+                <input type="number" id="secondary-mr-mod" value="0" step="1" aria-label="MR-Modifikator">
 
                 <label for="hero-gk">GK</label>
                 <input type="number" id="hero-gk" value="1" step="1">
-                <span></span>
-
-                <span>LP</span>
-                <output id="secondary-lp">0</output>
-                <output id="secondary-lp-thresholds">80%: 0 · 60%: 0 · 40%: 0</output>
-
-                <span>WS</span>
-                <output id="secondary-ws">0</output>
-                <span></span>
-
-                <label for="secondary-gs-mod">GS</label>
-                <input type="number" id="secondary-gs-mod" value="0" step="1" aria-label="GS-Modifikator">
-                <output id="secondary-gs">0</output>
-
-                <label for="secondary-mr-mod">MR</label>
-                <input type="number" id="secondary-mr-mod" value="0" step="1" aria-label="MR-Modifikator">
-                <output id="secondary-mr">0</output>
-
-                <label for="secondary-ae-mod">AE</label>
-                <input type="number" id="secondary-ae-mod" value="0" step="1" aria-label="AE-Modifikator">
+                <span class="secondary-value">AE</span>
                 <output id="secondary-ae">0</output>
-
-                <label for="secondary-ke-mod">KE</label>
-                <input type="number" id="secondary-ke-mod" value="0" step="1" aria-label="KE-Modifikator">
+                <input type="number" id="secondary-ae-mod" value="0" step="1" aria-label="AE-Modifikator">
+                <span class="secondary-value">KE</span>
                 <output id="secondary-ke">0</output>
+                <input type="number" id="secondary-ke-mod" value="0" step="1" aria-label="KE-Modifikator">
 
-                <label for="damage-cut">TP (Hieb)</label>
-                <input class="secondary-damage" type="text" id="damage-cut" placeholder="1W+2">
-                
-                <label for="damage-thrust">TP (Stoß)</label>
-                <input class="secondary-damage" type="text" id="damage-thrust" placeholder="1W+2">
+                <span class="secondary-value">WS</span>
+                <output id="secondary-ws">0</output>
+                <span class="secondary-value">LP</span>
+                <output id="secondary-lp">0</output>
+                <output class="secondary-lp-thresholds" id="secondary-lp-thresholds">80%: 0 | 60%: 0 | 40%: 0</output>
               </div>
             </div>
           </div>
 
-          <!-- Attribut-Tabelle -->
-          <table id="attribute-table" class="attribute-table">
-            <thead>
-              <tr>
-                <th>Attribut</th>
-                <th>ATW</th>
-                <th>Mod.</th>
-                <th>Fokus</th>
-                <th>ATP</th>
-              </tr>
-            </thead>
-            <tbody>
-              <!-- Wird dynamisch gefüllt -->
-            </tbody>
-          </table>
+          <div class="attribute-data-row">
+            <!-- Attribut-Tabelle -->
+            <table id="attribute-table" class="attribute-table">
+              <thead>
+                <tr>
+                  <th>Attribut</th>
+                  <th>ATW</th>
+                  <th>Mod.</th>
+                  <th>Fokus</th>
+                  <th>ATP</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Wird dynamisch gefüllt -->
+              </tbody>
+            </table>
 
-          <!-- Summe -->
-          <div
-            id="attribute-sum"
-            class="attribute-sum"
-            style="margin-top: var(--spacing-md); text-align: center"
-          >
-            <!-- Wird dynamisch gefüllt -->
+            <div class="damage-info">
+              <div class="damage-info-title">Schaden</div>
+              <div class="damage-info-row">
+                <label for="damage-cut">TP (Hieb)</label>
+                <input type="text" id="damage-cut" placeholder="1W+2">
+                <label for="damage-thrust">TP (Stoß)</label>
+                <input type="text" id="damage-thrust" placeholder="1W+2">
+              </div>
+            </div>
           </div>
 
           <div class="comment-box">Kommentarbereich zu Held</div>
@@ -595,6 +684,7 @@
       function initialize() {
         registerEventListeners();
         initializeAttributes();
+        initializeSecondaryNumberControls();
       }
 
       /* ==========================================================================
@@ -615,7 +705,7 @@
           .addEventListener("input", updateAttributes);
 
         document
-          .getElementById("secondary-info")
+          .getElementById("attr-secondary-info")
           .addEventListener("input", updateAttributes);
 
         document
@@ -732,6 +822,67 @@
       }
 
       /**
+       * Ergänzt eine Number-Eingabe um vertikale Schritt-Buttons.
+       * @param {HTMLInputElement} input
+       * @param {string} fieldLabel
+       * @returns {HTMLDivElement}
+       */
+      function addNumberStepper(input, fieldLabel) {
+        input.step = "1";
+        input.classList.add("attribute-number-input");
+
+        const control = document.createElement("div");
+        control.className = "attribute-number-control";
+
+        const increaseButton = document.createElement("button");
+        increaseButton.type = "button";
+        increaseButton.className = "number-increase";
+        increaseButton.textContent = "+";
+        increaseButton.setAttribute(
+          "aria-label",
+          `${fieldLabel} erhöhen`,
+        );
+        control.appendChild(increaseButton);
+
+        const decreaseButton = document.createElement("button");
+        decreaseButton.type = "button";
+        decreaseButton.className = "number-decrease";
+        decreaseButton.textContent = "−";
+        decreaseButton.setAttribute(
+          "aria-label",
+          `${fieldLabel} verringern`,
+        );
+        control.appendChild(decreaseButton);
+
+        [increaseButton, decreaseButton].forEach((button) => {
+          button.addEventListener("click", () => {
+            if (button === increaseButton) {
+              input.stepUp();
+            } else {
+              input.stepDown();
+            }
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          });
+        });
+
+        input.replaceWith(control);
+        control.prepend(input);
+        return control;
+      }
+
+      /**
+       * Fügt den statischen Number-Eingaben der Sekundärbox Stepper hinzu.
+       */
+      function initializeSecondaryNumberControls() {
+        document
+          .querySelectorAll('#attr-secondary-info input[type="number"]')
+          .forEach((input) => {
+            const label = document.querySelector(`label[for="${input.id}"]`);
+            addNumberStepper(input, label ? label.textContent : input.id);
+          });
+      }
+
+      /**
        * Erstellt eine Zahleneingabe mit vertikalen Schritt-Buttons.
        * @param {{longName: string, shortName: string}} attribute
        * @param {string} fieldName
@@ -750,47 +901,12 @@
         const displayName = `${attribute.longName} (${attribute.shortName})`;
         const input = document.createElement("input");
         input.type = "number";
-        input.className = `attribute-number-input ${className}`;
+        input.className = className;
         input.dataset.attr = attribute.shortName;
         input.placeholder = placeholder;
         input.step = "1";
         if (minimum !== null) input.min = minimum;
-
-        const control = document.createElement("div");
-        control.className = "attribute-number-control";
-        control.appendChild(input);
-
-        const increaseButton = document.createElement("button");
-        increaseButton.type = "button";
-        increaseButton.className = "number-increase";
-        increaseButton.textContent = "+";
-        increaseButton.setAttribute(
-          "aria-label",
-          `${displayName}: ${fieldName} erhöhen`,
-        );
-        control.appendChild(increaseButton);
-
-        const decreaseButton = document.createElement("button");
-        decreaseButton.type = "button";
-        decreaseButton.className = "number-decrease";
-        decreaseButton.textContent = "−";
-        decreaseButton.setAttribute(
-          "aria-label",
-          `${displayName}: ${fieldName} verringern`,
-        );
-        control.appendChild(decreaseButton);
-
-        [increaseButton, decreaseButton].forEach((button) => {
-          button.addEventListener("click", () => {
-            if (button === increaseButton) {
-              input.stepUp();
-            } else {
-              input.stepDown();
-            }
-            input.dispatchEvent(new Event("input", { bubbles: true }));
-          });
-        });
-
+        addNumberStepper(input, `${displayName}: ${fieldName}`);
         return input;
       }
 
@@ -883,7 +999,7 @@
         document.querySelector(".ep_rest").textContent = epRest;     
         
         // Erstelle Infobox
-        const infoBox = document.getElementById("attribute-info");
+        const infoBox = document.getElementById("attr-level-info");
 
         infoBox.style.display = "block";
 
@@ -896,7 +1012,7 @@
         
         // Aktualisiere ATW-Tabelle
         let atw_sum = 0;
-        let over_atw_max = [];
+        // let over_atw_max = [];
         let focus_sum = 0;
         const effectiveAttributes = {};
         primaryAttributes.forEach((attribute) => {
@@ -927,10 +1043,6 @@
           // Validierung für ATW
           atw_sum += (atw || 0);
 
-          if (atw > atw_max){
-            over_atw_max.push(displayName);
-          }
-
           atwInput.closest("tr").classList.toggle(
             "warnschrift",
             atw > atw_max,
@@ -940,9 +1052,6 @@
           focus_sum += (focus || 0);
         });
 
-        const over_max_text = over_atw_max.length > 0
-          ? `<br><em>Überschritten: ${over_atw_max.join(", ")}</em>`
-          : "";
         const atw_sum_class =
           atw_sum > atw_sum_max ? "warnschrift" : "";
         const focus_sum_class =
@@ -950,8 +1059,8 @@
 
         // Aktualisiere Infobox
         infoBox.innerHTML = `
-                <strong>Stufe:</strong> ${level} (Rang: ${rankData.roman} - ${rankData.title})<br>
-                <strong>ATW-Max:</strong> ${atw_max}${over_max_text}<br>
+                <strong>Stufe:</strong> ${level}<br>
+                <strong>Rang:</strong> ${rankData.roman} - ${rankData.title}<br>
                 <span class="${atw_sum_class}"><strong>ATW-Summe:</strong> ${atw_sum} / ${atw_sum_max}</span><br>
                 <span class="${focus_sum_class}"><strong>Fokus-Summe:</strong> ${focus_sum} / ${focus_sum_max}</span><br>
             `;
@@ -993,8 +1102,8 @@
 
         document.getElementById("secondary-lp").textContent = lp;
         document.getElementById("secondary-lp-thresholds").textContent =
-          `80%: ${Math.floor(lp * 0.8)} · ` +
-          `60%: ${Math.floor(lp * 0.6)} · ` +
+          `80%: ${Math.floor(lp * 0.8)} | ` +
+          `60%: ${Math.floor(lp * 0.6)} | ` +
           `40%: ${Math.floor(lp * 0.4)}`;
         document.getElementById("secondary-ws").textContent =
           Math.floor(lp / 5);
