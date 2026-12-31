@@ -235,8 +235,15 @@
         border: 2px dashed var(--boxenfarbe_rahmen);
       }
 
-      /* Attribute-Tabelle */
-      .attribute-info {
+      /* Attribute-Box (Infoboxen) */
+      .attribute-info-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--spacing-sm);
+      }
+
+      .attribute-info,
+      .secondary-info {
         font-size: var(--font-size-base);
         margin-bottom: var(--spacing-sm);
         padding: var(--spacing-xs);
@@ -244,6 +251,35 @@
         border-radius: var(--radius-sm);
       }
 
+      .secondary-info-grid {
+        display: grid;
+        grid-template-columns: auto minmax(45px, 1fr) auto;
+        gap: var(--spacing-xs) var(--spacing-sm);
+        align-items: center;
+      }
+
+      .secondary-info-grid input,
+      .secondary-info-grid output {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .secondary-info-grid input {
+        padding: 2px;
+        border: 1px solid var(--boxenfarbe_rahmen);
+        border-radius: var(--radius-sm);
+        text-align: center;
+      }
+
+      .secondary-info-grid output {
+        white-space: nowrap;
+      }
+
+      .secondary-damage {
+        grid-column: 2 / 4;
+      }
+
+      /* Attribute-Box (ATW-Tabelle) */
       .attribute-table {
         /* width=auto -> Spaltenbreite passt sich automatisch an erforderlichen Inhalt an */
         width: auto; 
@@ -275,7 +311,7 @@
       .attribute-number-control {
         --input-width: 40px;
         --button-width: 20px;
-        --control-height: 28px;
+        --control-height: 24px;
         display: grid;
         grid-template-columns:
           var(--input-width)
@@ -392,9 +428,52 @@
         <div class="attribute-box">
           <div class="box-title">Attribute</div>
 
-          <!-- EP und Stufen-Info -->
-          <div id="attribute-info" class="attribute-info">
-            <!-- Wird dynamisch gefüllt -->
+          <div class="attribute-info-row">
+            <div id="attribute-info" class="attribute-info">
+              <!-- Wird dynamisch gefüllt -->
+            </div>
+
+            <div id="secondary-info" class="secondary-info">
+              <div class="secondary-info-grid">
+                <label for="hero-schips">Schips</label>
+                <input type="number" id="hero-schips" value="3" min="0" step="1">
+                <span></span>
+
+                <label for="hero-gk">GK</label>
+                <input type="number" id="hero-gk" value="1" step="1">
+                <span></span>
+
+                <span>LP</span>
+                <output id="secondary-lp">0</output>
+                <output id="secondary-lp-thresholds">80%: 0 · 60%: 0 · 40%: 0</output>
+
+                <span>WS</span>
+                <output id="secondary-ws">0</output>
+                <span></span>
+
+                <label for="secondary-gs-mod">GS</label>
+                <input type="number" id="secondary-gs-mod" value="0" step="1" aria-label="GS-Modifikator">
+                <output id="secondary-gs">0</output>
+
+                <label for="secondary-mr-mod">MR</label>
+                <input type="number" id="secondary-mr-mod" value="0" step="1" aria-label="MR-Modifikator">
+                <output id="secondary-mr">0</output>
+
+                <label for="secondary-ae-mod">AE</label>
+                <input type="number" id="secondary-ae-mod" value="0" step="1" aria-label="AE-Modifikator">
+                <output id="secondary-ae">0</output>
+
+                <label for="secondary-ke-mod">KE</label>
+                <input type="number" id="secondary-ke-mod" value="0" step="1" aria-label="KE-Modifikator">
+                <output id="secondary-ke">0</output>
+
+                <label for="damage-cut">TP (Hieb)</label>
+                <input class="secondary-damage" type="text" id="damage-cut" placeholder="1W+2">
+                
+                <label for="damage-thrust">TP (Stoß)</label>
+                <input class="secondary-damage" type="text" id="damage-thrust" placeholder="1W+2">
+              </div>
+            </div>
           </div>
 
           <!-- Attribut-Tabelle -->
@@ -534,6 +613,18 @@
         document
           .getElementById("attribute-table")
           .addEventListener("input", updateAttributes);
+
+        document
+          .getElementById("secondary-info")
+          .addEventListener("input", updateAttributes);
+
+        document
+          .getElementById("has_spells")
+          .addEventListener("change", updateAttributes);
+
+        document
+          .getElementById("has_liturgy")
+          .addEventListener("change", updateAttributes);
 
         document
           .getElementById("save_hero")
@@ -807,6 +898,7 @@
         let atw_sum = 0;
         let over_atw_max = [];
         let focus_sum = 0;
+        const effectiveAttributes = {};
         primaryAttributes.forEach((attribute) => {
           const attrName = attribute.shortName;
           const displayName =
@@ -829,6 +921,7 @@
           const focus = parseInt(focusInput.value) || 0;
           const atp = calculateATP(atw, mod, focus);
 
+          effectiveAttributes[attribute.shortName] = atw + mod;
           atpCell.textContent = atp;
 
           // Validierung für ATW
@@ -862,7 +955,69 @@
                 <span class="${atw_sum_class}"><strong>ATW-Summe:</strong> ${atw_sum} / ${atw_sum_max}</span><br>
                 <span class="${focus_sum_class}"><strong>Fokus-Summe:</strong> ${focus_sum} / ${focus_sum_max}</span><br>
             `;
+
+        updateSecondaryAttributes(effectiveAttributes);
       }      
+
+      /**
+       * Berechnet Lebenspunkte und weitere Sekundärwerte aus den effektiven
+       * Attributwerten. Die Tabellenmodifikatoren sind bereits eingerechnet.
+       * @param {Record<string, number>} attributes
+       */
+      function updateSecondaryAttributes(attributes) {
+        const gk = parseInt(document.getElementById("hero-gk").value) || 0;
+        const gsMod =
+          parseInt(document.getElementById("secondary-gs-mod").value) || 0;
+        const mrMod =
+          parseInt(document.getElementById("secondary-mr-mod").value) || 0;
+        const aeMod =
+          parseInt(document.getElementById("secondary-ae-mod").value) || 0;
+        const keMod =
+          parseInt(document.getElementById("secondary-ke-mod").value) || 0;
+
+        const strength = attributes.ST || 0;
+        const dexterity = attributes.GE || 0;
+        const constitution = attributes.KO || 0;
+        const willpower = attributes.WK || 0;
+        const perception = attributes.WA || 0;
+
+        const lp = Math.round(gk * (2 * constitution + strength));
+        const gs = Math.round(3 + dexterity / 3) + gsMod;
+        const mr = Math.round(willpower / 3) + mrMod;
+        const ae = document.getElementById("has_spells").checked
+          ? willpower + perception + aeMod
+          : 0;
+        const ke = document.getElementById("has_liturgy").checked
+          ? willpower + keMod
+          : 0;
+
+        document.getElementById("secondary-lp").textContent = lp;
+        document.getElementById("secondary-lp-thresholds").textContent =
+          `80%: ${Math.floor(lp * 0.8)} · ` +
+          `60%: ${Math.floor(lp * 0.6)} · ` +
+          `40%: ${Math.floor(lp * 0.4)}`;
+        document.getElementById("secondary-ws").textContent =
+          Math.floor(lp / 5);
+        document.getElementById("secondary-gs").textContent =
+          formatSecondaryValue(gs);
+        document.getElementById("secondary-mr").textContent =
+          formatSecondaryValue(mr);
+        document.getElementById("secondary-ae").textContent =
+          formatSecondaryValue(ae);
+        document.getElementById("secondary-ke").textContent =
+          formatSecondaryValue(ke);
+      }
+
+      /**
+       * Kürzt periodische Dezimalwerte für die Anzeige der Sekundärwerte.
+       * @param {number} value
+       * @returns {string}
+       */
+      function formatSecondaryValue(value) {
+        return Number.isInteger(value)
+          ? value.toString()
+          : value.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+      }
 
       /* ==========================================================================
          Speichern und Laden
