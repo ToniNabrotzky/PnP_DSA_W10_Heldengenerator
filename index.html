@@ -580,12 +580,12 @@
             </table>
 
             <div class="damage-info">
-              <div class="damage-info-title">Schaden</div>
+              <div class="damage-info-title">Schaden (TP)</div>
               <div class="damage-info-row">
-                <label for="damage-cut">TP (Hieb)</label>
-                <input type="text" id="damage-cut" placeholder="1W+2">
-                <label for="damage-thrust">TP (Stoß)</label>
-                <input type="text" id="damage-thrust" placeholder="1W+2">
+                <label for="damage-thrust">TP Stoß</label>
+                <input type="text" id="damage-thrust" readonly>
+                <label for="damage-cut">TP Hieb</label>
+                <input type="text" id="damage-cut" readonly>
               </div>
             </div>
           </div>
@@ -667,6 +667,44 @@
         { longName: "Intelligenz", shortName: "IQ" },
         { longName: "Willenskraft", shortName: "WK" },
         { longName: "Wahrnehmung", shortName: "WA" },
+      ];
+
+      // Weitere ST-Schwellen können ergänzt werden. Die Reihenfolge spielt keine
+      // Rolle; verwendet wird jeweils der höchste erreichte ST-Wert.
+      const baseDamageTable = [
+        { strength: 1, thrust: 1.5, cut: 2 },
+        { strength: 2, thrust: 2, cut: 2.5 },
+        { strength: 4, thrust: 2.5, cut: 3 },
+        { strength: 6, thrust: 3, cut: 3.5 },
+        { strength: 8, thrust: 3.5, cut: 4.5 },
+        { strength: 10, thrust: 4.5, cut: 5.5 },
+        { strength: 12, thrust: 5.5, cut: 6.5 },
+        { strength: 14, thrust: 6.5, cut: 7.5 },
+        { strength: 16, thrust: 7.5, cut: 8.5 },
+        { strength: 18, thrust: 8.5, cut: 9.5 },
+        { strength: 20, thrust: 9.5, cut: 10.5 },
+        { strength: 22, thrust: 10.5, cut: 11.5 },
+        { strength: 24, thrust: 11.5, cut: 12.5 },
+        { strength: 26, thrust: 12.5, cut: 13.5 },
+        { strength: 28, thrust: 13.5, cut: 14.5 },
+        { strength: 30, thrust: 14.5, cut: 15.5 },
+        { strength: 34, thrust: 15.5, cut: 16.5 },
+        { strength: 38, thrust: 16.5, cut: 17.5 },
+        { strength: 42, thrust: 17.5, cut: 18.5 },
+        { strength: 46, thrust: 18.5, cut: 19.5 },
+        { strength: 50, thrust: 19.5, cut: 20.5 },
+        { strength: 54, thrust: 20.5, cut: 21.5 },
+        { strength: 58, thrust: 21.5, cut: 22.5 },
+        { strength: 62, thrust: 22.5, cut: 23.5 },
+        { strength: 66, thrust: 23.5, cut: 24.5 },
+        { strength: 70, thrust: 24.5, cut: 25.5 },
+        { strength: 74, thrust: 25.5, cut: 26.5 },
+        { strength: 78, thrust: 26.5, cut: 27.5 },
+        { strength: 82, thrust: 27.5, cut: 28.5 },
+        { strength: 86, thrust: 28.5, cut: 29.5 },
+        { strength: 90, thrust: 29.5, cut: 30.5 },
+        { strength: 96, thrust: 30.5, cut: 31.5 },
+        { strength: 102, thrust: 31.5, cut: 32.5 },
       ];
 
       const heroName = document.getElementById("hero_name");
@@ -1100,6 +1138,19 @@
           ? willpower + keMod
           : 0;
 
+        // Berechne TP-Schaden für Hieb und Stoß
+
+        const cutDamage = calculateDamage(strength, "cut");
+        const thrustDamage = calculateDamage(strength, "thrust");
+        document.getElementById("damage-cut").value = formatDamageDisplay(
+          cutDamage,
+          "cut",
+        );
+        document.getElementById("damage-thrust").value = formatDamageDisplay(
+          thrustDamage,
+          "thrust",
+        );
+
         document.getElementById("secondary-lp").textContent = lp;
         document.getElementById("secondary-lp-thresholds").textContent =
           `80%: ${Math.floor(lp * 0.8)} | ` +
@@ -1183,6 +1234,46 @@
       function calculateLevel(ep) {
         if (ep < 300) return 1;
         return Math.floor((ep - 300) / 50) + 1;
+      }
+      
+      /**
+       * Ermittelt den Basisschaden aus dem höchsten erreichten Tabellenwert.
+       * @param {number} strength
+       * @param {"cut"|"thrust"} damageType
+       * @returns {number|null}
+       */
+      function calculateDamage(strength, damageType) {
+        const threshold = baseDamageTable
+          .filter((entry) => entry.strength <= strength)
+          .sort((a, b) => b.strength - a.strength)[0];
+
+        return threshold ? threshold[damageType] : null;
+      }
+
+      /**
+       * Formatiert den Schaden für die Anzeige
+       * @param {number|null} baseDamage
+       * @param {"cut"|"thrust"} damageType
+       * @returns {string} Formatierte Schadensanzeige
+       */
+      function formatDamageDisplay(baseDamage, damageType) {
+        if (baseDamage === null) return "";
+        if (baseDamage === 1.5) return "W2";
+        if (baseDamage === 2) return "W3";
+        if (baseDamage === 3) return "W3+1";
+
+        const switchPoint = damageType === "cut" ? 3 : 4;
+        const totalModifier = baseDamage - 3.5;
+        const additionalDice = Math.floor(
+          Math.max(0, totalModifier) / switchPoint,
+        );
+        const diceCount = 1 + additionalDice;
+        const modifier = totalModifier - additionalDice * switchPoint;
+        const modifierText =
+          modifier === 0 ? "" : modifier > 0 ? `+${modifier}` : `${modifier}`;
+
+        const diceText = diceCount === 1 ? "" : diceCount;
+        return `${diceText}W6${modifierText}`;
       }
 
       /**
