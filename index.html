@@ -754,62 +754,113 @@
           .getElementById("has_liturgy")
           .addEventListener("change", updateAttributes);
 
-        document
-          .getElementById("save_hero")
-          .addEventListener("click", async () => {
-            const name = heroName.value.trim();
-            if (!name) {
-              status.textContent = "Bitte einen Heldennamen eingeben.";
-              heroName.focus();
-              return;
-            }
+        document.getElementById("save_hero").addEventListener("click", async () => {
+          const name = heroName.value.trim();
+          if (!name) {
+            status.textContent = "Bitte einen Heldennamen eingeben.";
+            heroName.focus();
+            return;
+          }
 
-            const hero = {
-              name: name,
-              hasSpells: document.getElementById("has_spells").checked,
-              hasLiturgy: document.getElementById("has_liturgy").checked,
-            };
-            const filename = heroFilename(name);
-            const data = new Blob([JSON.stringify(hero, null, 2)], {
-              type: "application/json",
-            });
-            status.textContent = "";
+          const atw = {};
+          const atwMod = {};
+          const atwFocus = {};
+          const atp = {};
 
-            try {
-              if (typeof window.showSaveFilePicker === "function") {
-                const handle = await window.showSaveFilePicker({
-                  suggestedName: filename,
-                  types: [
-                    {
-                      description: "JSON-Datei",
-                      accept: { "application/json": [".json"] },
-                    },
-                  ],
-                });
-                const writable = await handle.createWritable();
-                await writable.write(data);
-                await writable.close();
-                status.textContent = "Held gespeichert.";
-              } else {
-                const url = URL.createObjectURL(data);
-                const link = document.createElement("a");
-                link.href = url;
-                link.download = filename;
-                link.click();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                status.textContent =
-                  "Download gestartet. Der Speicherort hängt von den Browsereinstellungen ab.";
-              }
-            } catch (error) {
-              if (error.name === "AbortError") {
-                status.textContent = "Speichern abgebrochen.";
-              } else {
-                console.error("Held konnte nicht gespeichert werden:", error);
-                status.textContent =
-                  "Speichern fehlgeschlagen. Bitte erneut versuchen.";
-              }
-            }
+          primaryAttributes.forEach(({ shortName }) => {
+            atw[shortName] = numberInputValue(
+              `.attribute-atw[data-attr="${shortName}"]`,
+            );
+            atwMod[shortName] = numberInputValue(
+              `.attribute-modifier[data-attr="${shortName}"]`,
+            );
+            atwFocus[shortName] = numberInputValue(
+              `.attribute-focus[data-attr="${shortName}"]`,
+            );
+            atp[shortName] =
+              parseInt(
+                document.querySelector(
+                  `.attribute-atp[data-attr="${shortName}"]`,
+                ).textContent,
+              ) || 0;
           });
+
+          const hero = {
+            name,
+            hasSpells: document.getElementById("has_spells").checked,
+            hasLiturgy: document.getElementById("has_liturgy").checked,
+            epHero: document.getElementById("ep_hero").value,
+            atw,
+            atwMod,
+            atwFocus,
+            chips: numberInputValue("#hero-schips"),
+            gk: numberInputValue("#hero-gk"),
+            gsMod: numberInputValue("#secondary-gs-mod"),
+            mrMod: numberInputValue("#secondary-mr-mod"),
+            aeMod: numberInputValue("#secondary-ae-mod"),
+            keMod: numberInputValue("#secondary-ke-mod"),
+            user_info: {
+              epCost:
+                parseInt(document.querySelector(".ep_cost").textContent) || 0,
+              epRest:
+                parseInt(document.querySelector(".ep_rest").textContent) || 0,
+              atp,
+              secondary: {
+                lp:
+                  parseInt(document.getElementById("secondary-lp").textContent) ||
+                  0,
+                ws:
+                  parseInt(document.getElementById("secondary-ws").textContent) ||
+                  0,
+                gs: document.getElementById("secondary-gs").textContent,
+                mr: document.getElementById("secondary-mr").textContent,
+                ae: document.getElementById("secondary-ae").textContent,
+                ke: document.getElementById("secondary-ke").textContent,
+              },
+            },
+          };
+
+          const filename = heroFilename(name);
+          const data = new Blob([JSON.stringify(hero, null, 2)], {
+            type: "application/json",
+          });
+          status.textContent = "";
+
+          try {
+            if (typeof window.showSaveFilePicker === "function") {
+              const handle = await window.showSaveFilePicker({
+                suggestedName: filename,
+                types: [
+                  {
+                    description: "JSON-Datei",
+                    accept: { "application/json": [".json"] },
+                  },
+                ],
+              });
+              const writable = await handle.createWritable();
+              await writable.write(data);
+              await writable.close();
+              status.textContent = "Held gespeichert.";
+            } else {
+              const url = URL.createObjectURL(data);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = filename;
+              link.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+              status.textContent =
+                "Download gestartet. Der Speicherort hängt von den Browsereinstellungen ab.";
+            }
+          } catch (error) {
+            if (error.name === "AbortError") {
+              status.textContent = "Speichern abgebrochen.";
+            } else {
+              console.error("Held konnte nicht gespeichert werden:", error);
+              status.textContent =
+                "Speichern fehlgeschlagen. Bitte erneut versuchen.";
+            }
+          }
+        });
 
         document.getElementById("load_hero").addEventListener("click", () => {
           document.getElementById("hero-file").click();
@@ -826,15 +877,46 @@
               const text = await file.text();
               const hero = JSON.parse(text);
               if (
+                typeof hero.name !== "string" ||
                 !hero.name ||
                 typeof hero.hasSpells !== "boolean" ||
-                typeof hero.hasLiturgy !== "boolean"
+                typeof hero.hasLiturgy !== "boolean" ||
+                typeof hero.epHero !== "string" ||
+                typeof hero.atw !== "object" ||
+                typeof hero.atwMod !== "object" ||
+                typeof hero.atwFocus !== "object"
               ) {
                 throw new Error("Ungültiges Format");
               }
               heroName.value = hero.name;
               document.getElementById("has_spells").checked = hero.hasSpells;
               document.getElementById("has_liturgy").checked = hero.hasLiturgy;
+
+              document.getElementById("ep_hero").value = hero.epHero;
+
+              primaryAttributes.forEach(({ shortName }) => {
+                document.querySelector(
+                  `.attribute-atw[data-attr="${shortName}"]`,
+                ).value = hero.atw[shortName] ?? "";
+                document.querySelector(
+                  `.attribute-modifier[data-attr="${shortName}"]`,
+                ).value = hero.atwMod[shortName] ?? "";
+                document.querySelector(
+                  `.attribute-focus[data-attr="${shortName}"]`,
+                ).value = hero.atwFocus[shortName] ?? "";
+              });
+
+              document.getElementById("hero-schips").value = hero.chips ?? 3;
+              document.getElementById("hero-gk").value = hero.gk ?? 1;
+              document.getElementById("secondary-gs-mod").value =
+                hero.gsMod ?? 0;
+              document.getElementById("secondary-mr-mod").value =
+                hero.mrMod ?? 0;
+              document.getElementById("secondary-ae-mod").value =
+                hero.aeMod ?? 0;
+              document.getElementById("secondary-ke-mod").value =
+                hero.keMod ?? 0;
+
               updateAttributes();
               status.textContent = "Held geladen.";
             } catch (error) {
@@ -949,6 +1031,16 @@
       }
 
       /**
+       * Liest eine Zahleneingabe und liefert bei einem leeren Wert 0.
+       * @param {string} selector
+       * @returns {number}
+       */
+      function numberInputValue(selector) {
+        const input = document.querySelector(selector);
+        return input ? parseInt(input.value, 10) || 0 : 0;
+      }
+
+      /**
        * Erstellt eine Attributzeile mit ATW-, Modifikator-, Fokus- und ATP-Feldern.
        * @param {{longName: string, shortName: string}} attribute - Attributdaten
        */
@@ -1045,7 +1137,7 @@
         const rankData = calculateRank(level);
         const atw_sum_max = calculateAttributeSumMax(level);
         const atw_max = calculateAttributeValueMax(level);
-        const focus_sum_max = calculateFocusSumMax(level);
+        const focus_sum_max = calculateFocusSumMax(rankData.arabic);
 
         
         // Aktualisiere ATW-Tabelle
